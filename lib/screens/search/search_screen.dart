@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/strings.dart';
-import '../../widgets/category_chip.dart';
+import 'filter_sheet.dart';
 
-/// STUB: akan ditimpa Orang 4.
 class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
 
@@ -11,10 +10,13 @@ class SearchScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Center(
-        child: CategoryChip(
-          label: AppStrings.navSearch,
-          selected: true,
-          onTap: () {},
+        child: FilledButton(
+          onPressed: () => showModalBottomSheet<bool>(
+            context: context,
+            isScrollControlled: true,
+            builder: (_) => const FilterSheet(),
+          ),
+          child: const Text(AppStrings.filterButton),
         ),
       ),
     );
