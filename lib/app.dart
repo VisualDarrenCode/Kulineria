@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'screens/favorites/favorites_screen.dart';
+import 'providers/favorites_provider.dart';
 import 'core/constants/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'data/culinary_repository.dart';
@@ -36,7 +37,10 @@ class KulineriaApp extends StatelessWidget {
           lazy: false,
           create: (_) => CulinaryProvider(repo)..loadCatalog(),
         ),
-        // Orang 4 menambah FavoritesProvider di sini
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => FavoritesProvider(storage)..init(),
+        ),
         // Orang 5 menambah NotesProvider di sini
       ],
       child: Consumer2<ThemeProvider, AuthProvider>(

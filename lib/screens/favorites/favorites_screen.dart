@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/constants/strings.dart';
+import '../../providers/favorites_provider.dart';
 
-/// STUB: akan ditimpa Orang 4.
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key, required this.onExploreTap});
 
@@ -10,11 +11,18 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final favs = context.watch<FavoritesProvider>();
     return SafeArea(
       child: Center(
-        child: TextButton(
-          onPressed: onExploreTap,
-          child: const Text(AppStrings.navFavorites),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(AppStrings.favoritesCount(favs.count)),
+            FilledButton(
+              onPressed: () => favs.toggleFavorite('rendang'),
+              child: const Text('Uji: toggle rendang'),
+            ),
+          ],
         ),
       ),
     );
