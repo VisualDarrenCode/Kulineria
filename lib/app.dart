@@ -22,10 +22,10 @@ class KulineriaApp extends StatelessWidget {
           lazy: false,
           create: (_) => ThemeProvider(storage)..init(),
         ),
-        // add AuthProvider
-        // add CulinaryProvider
-        // add FavoritesProvider
-        // add NotesProvider
+        // Orang 2 menambah AuthProvider di sini
+        // Orang 3 menambah CulinaryProvider di sini
+        // Orang 4 menambah FavoritesProvider di sini
+        // Orang 5 menambah NotesProvider di sini
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, theme, _) {
