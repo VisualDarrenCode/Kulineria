@@ -3,20 +3,24 @@ import 'package:provider/provider.dart';
 
 import 'core/constants/strings.dart';
 import 'core/theme/app_theme.dart';
+import 'data/culinary_repository.dart';
 import 'data/local_storage_service.dart';
 import 'providers/theme_provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/culinary_provider.dart';
 import 'screens/main_shell.dart';
 import 'screens/auth/sign_in_screen.dart';
 
 class KulineriaApp extends StatelessWidget {
-  const KulineriaApp({super.key, this.storageService});
+  const KulineriaApp({super.key, this.storageService, this.repository});
 
   final LocalStorageService? storageService;
+  final CulinaryRepository? repository;
 
   @override
   Widget build(BuildContext context) {
     final storage = storageService ?? LocalStorageService();
+    final repo = repository ?? CulinaryRepository();
 
     return MultiProvider(
       providers: [
@@ -28,7 +32,10 @@ class KulineriaApp extends StatelessWidget {
           lazy: false,
           create: (_) => AuthProvider(storage)..init(),
         ),
-        // Orang 3 menambah CulinaryProvider di sini
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => CulinaryProvider(repo)..loadCatalog(),
+        ),
         // Orang 4 menambah FavoritesProvider di sini
         // Orang 5 menambah NotesProvider di sini
       ],
@@ -37,7 +44,9 @@ class KulineriaApp extends StatelessWidget {
           return MaterialApp(
             /* ... theme, darkTheme, themeMode tetap ... */
             home: !auth.isInitialized
-                ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+                ? const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  )
                 : (auth.isLoggedIn ? const MainShell() : const SignInScreen()),
           );
         },

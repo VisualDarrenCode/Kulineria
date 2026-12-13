@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/strings.dart';
-import '../../providers/theme_provider.dart';
+import '../../providers/culinary_provider.dart';
 
-/// STUB: akan ditimpa Orang 3.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpenSearch});
 
@@ -12,26 +11,37 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Center(
+    final provider = context.watch<CulinaryProvider>();
+    if (provider.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (provider.errorMessage != null && provider.allItems.isEmpty) {
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              AppStrings.navHome,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
+            Text(provider.errorMessage!),
             const SizedBox(height: 12),
             FilledButton(
-              onPressed: context.read<ThemeProvider>().toggleTheme,
-              child: const Text('Ganti tema'),
-            ),
-            TextButton(
-              onPressed: onOpenSearch,
-              child: const Text(AppStrings.navSearch),
+              onPressed: provider.loadCatalog,
+              child: const Text(AppStrings.retry),
             ),
           ],
         ),
+      );
+    }
+    return SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            AppStrings.exploreTitle,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          Text(AppStrings.dishCount(provider.allItems.length)),
+          for (final dish in provider.allItems)
+            ListTile(title: Text(dish.name), subtitle: Text(dish.fullOrigin)),
+        ],
       ),
     );
   }
