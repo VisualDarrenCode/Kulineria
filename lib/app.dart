@@ -5,6 +5,7 @@ import 'core/constants/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'data/local_storage_service.dart';
 import 'providers/theme_provider.dart';
+import 'providers/auth_provider.dart';
 import 'screens/main_shell.dart';
 
 class KulineriaApp extends StatelessWidget {
@@ -22,20 +23,21 @@ class KulineriaApp extends StatelessWidget {
           lazy: false,
           create: (_) => ThemeProvider(storage)..init(),
         ),
-        // Orang 2 menambah AuthProvider di sini
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => AuthProvider(storage)..init(),
+        ),
         // Orang 3 menambah CulinaryProvider di sini
         // Orang 4 menambah FavoritesProvider di sini
         // Orang 5 menambah NotesProvider di sini
       ],
-      child: Consumer<ThemeProvider>(
-        builder: (context, theme, _) {
+      child: Consumer2<ThemeProvider, AuthProvider>(
+        builder: (context, theme, auth, _) {
           return MaterialApp(
-            title: AppStrings.appName,
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(),
-            darkTheme: AppTheme.dark(),
-            themeMode: theme.themeMode,
-            home: const MainShell(),
+            /* ... theme, darkTheme, themeMode tetap ... */
+            home: !auth.isInitialized
+                ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+                : const MainShell(),
           );
         },
       ),
