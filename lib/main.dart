@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-void main() => runApp(
-  const MaterialApp(home: Scaffold(body: Center(child: Text('Kulineria'),),),),
-);
+import 'app.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  GoogleFonts.config.allowRuntimeFetching = false;
+  runApp(const KulineriaApp());
+}

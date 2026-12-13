@@ -1,0 +1,422 @@
+[
+  {
+    "id": "rendang",
+    "name": "Rendang",
+    "image": "assets/images/rendang.jpg",
+    "region": "Padang",
+    "province": "Sumatera Barat",
+    "island": "Sumatera",
+    "category": "Makanan Berat",
+    "description": "Hidangan daging sapi khas Minangkabau yang dimasak perlahan bersama santan dan racikan rempah hingga bumbu meresap sempurna dan mengering kecokelatan.",
+    "mainIngredients": [
+      "Daging sapi pilihan",
+      "Santan kental kelapa tua",
+      "Lengkuas, serai, dan daun kunyit",
+      "Cabai merah keriting",
+      "Bawang merah, bawang putih, dan jahe"
+    ],
+    "characteristics": ["Gurih", "Pedas", "Kaya Rempah"],
+    "rating": 4.9,
+    "reviewCount": 2310,
+    "isFeatured": true
+  },
+  {
+    "id": "pempek",
+    "name": "Pempek Kapal Selam",
+    "image": "assets/images/pempek.jpg",
+    "region": "Palembang",
+    "province": "Sumatera Selatan",
+    "island": "Sumatera",
+    "category": "Makanan Berat",
+    "description": "Olahan ikan tenggiri giling dan tepung sagu berisi telur ayam utuh, disajikan dengan kuah cuko gula aren yang asam, manis, dan pedas menyegarkan.",
+    "mainIngredients": [
+      "Ikan tenggiri giling segar",
+      "Tepung sagu tani",
+      "Telur ayam utuh",
+      "Gula aren dan asam jawa",
+      "Bawang putih dan cabai rawit"
+    ],
+    "characteristics": ["Kenyal", "Asam Pedas", "Gurih"],
+    "rating": 4.8,
+    "reviewCount": 1840,
+    "isFeatured": true
+  },
+  {
+    "id": "mie_aceh",
+    "name": "Mie Aceh",
+    "image": "assets/images/mie_aceh.jpg",
+    "region": "Banda Aceh",
+    "province": "Aceh",
+    "island": "Sumatera",
+    "category": "Makanan Berat",
+    "description": "Mi kuning tebal khas Aceh yang dimasak dengan bumbu kari kaya rempah bersama irisan daging sapi atau hidangan laut, disajikan hangat dengan emping dan acar bawang.",
+    "mainIngredients": [
+      "Mi kuning tebal",
+      "Daging sapi atau udang segar",
+      "Kapulaga, jintan, dan kayu manis",
+      "Tomat, kol, dan tauge",
+      "Emping melinjo dan acar bawang"
+    ],
+    "characteristics": ["Pedas", "Kaya Rempah", "Hangat"],
+    "rating": 4.8,
+    "reviewCount": 1290,
+    "isFeatured": false
+  },
+  {
+    "id": "rawon",
+    "name": "Rawon",
+    "image": "assets/images/rawon.jpg",
+    "region": "Surabaya",
+    "province": "Jawa Timur",
+    "island": "Jawa",
+    "category": "Makanan Berat",
+    "description": "Sup daging berkuah hitam pekat khas Jawa Timur yang mendapatkan warna dan aroma unik dari kluwek, disajikan bersama nasi hangat, tauge pendek, dan telur asin.",
+    "mainIngredients": [
+      "Daging sandung lamur sapi",
+      "Buah kluwek tua",
+      "Daun jeruk dan serai",
+      "Tauge pendek segar",
+      "Telur asin dan sambal terasi"
+    ],
+    "characteristics": ["Gurih", "Berkuah", "Aromatik"],
+    "rating": 4.9,
+    "reviewCount": 1675,
+    "isFeatured": true
+  },
+  {
+    "id": "gudeg",
+    "name": "Gudeg Jogja",
+    "image": "assets/images/gudeg.jpg",
+    "region": "Yogyakarta",
+    "province": "DI Yogyakarta",
+    "island": "Jawa",
+    "category": "Makanan Berat",
+    "description": "Nangka muda yang dimasak berjam-jam dengan santan, gula aren, dan daun jati hingga lembut berwarna cokelat kemerahan, lengkap dengan krecek pedas dan opor ayam.",
+    "mainIngredients": [
+      "Nangka muda (gori)",
+      "Gula aren dan santan",
+      "Daun jati dan daun salam",
+      "Sambal goreng krecek",
+      "Telur pindang dan ayam kampung"
+    ],
+    "characteristics": ["Manis", "Lembut", "Tradisional"],
+    "rating": 4.7,
+    "reviewCount": 1520,
+    "isFeatured": false
+  },
+  {
+    "id": "soto_banjar",
+    "name": "Soto Banjar",
+    "image": "assets/images/soto_banjar.jpg",
+    "region": "Banjarmasin",
+    "province": "Kalimantan Selatan",
+    "island": "Kalimantan",
+    "category": "Makanan Berat",
+    "description": "Soto ayam khas suku Banjar berkuah bening keemasan dengan aroma kayu manis, cengkih, dan pala yang harum, dilengkapi perkedel kentang dan ketupat.",
+    "mainIngredients": [
+      "Ayam kampung suwir",
+      "Kayu manis, cengkih, dan kapulaga",
+      "Bihun dan ketupat",
+      "Perkedel kentang",
+      "Telur rebus dan bawang goreng"
+    ],
+    "characteristics": ["Berkuah", "Harum Rempah", "Ringan"],
+    "rating": 4.8,
+    "reviewCount": 980,
+    "isFeatured": false
+  },
+  {
+    "id": "coto_makassar",
+    "name": "Coto Makassar",
+    "image": "assets/images/coto_makassar.jpg",
+    "region": "Makassar",
+    "province": "Sulawesi Selatan",
+    "island": "Sulawesi",
+    "category": "Makanan Berat",
+    "description": "Hidangan berkuah kental dari kaldu daging sapi dan kacang tanah sangrai halus berpadu rempah Nusantara, paling nikmat disantap bersama burasa atau ketupat.",
+    "mainIngredients": [
+      "Daging dan jeroan sapi",
+      "Kacang tanah sangrai tumbuk",
+      "Serai, lengkuas, dan ketumbar",
+      "Tauco dan air cucian beras",
+      "Burasa atau ketupat daun pandan"
+    ],
+    "characteristics": ["Gurih", "Kental", "Kaya Rempah"],
+    "rating": 4.9,
+    "reviewCount": 1410,
+    "isFeatured": true
+  },
+  {
+    "id": "ayam_betutu",
+    "name": "Ayam Betutu",
+    "image": "assets/images/ayam_betutu.jpg",
+    "region": "Gianyar",
+    "province": "Bali",
+    "island": "Bali & Nusa Tenggara",
+    "category": "Makanan Berat",
+    "description": "Ayam utuh khas Bali yang dilumuri base genep—racikan bumbu lengkap kunyit, kencur, terasi, dan cabai—lalu dikukus dan dipanggang hingga empuk serta harum.",
+    "mainIngredients": [
+      "Ayam kampung utuh",
+      "Bumbu base genep Bali",
+      "Kencur, kunyit, dan lengkuas",
+      "Daun singkong atau daun pisang",
+      "Cabai rawit merah dan terasi"
+    ],
+    "characteristics": ["Pedas", "Aromatik", "Empuk"],
+    "rating": 4.8,
+    "reviewCount": 1190,
+    "isFeatured": false
+  },
+  {
+    "id": "papeda",
+    "name": "Papeda Ikan Kuah Kuning",
+    "image": "assets/images/papeda.jpg",
+    "region": "Jayapura",
+    "province": "Papua",
+    "island": "Maluku & Papua",
+    "category": "Makanan Berat",
+    "description": "Bubur sagu bertekstur kenyal bening khas Papua dan Maluku yang disantap bersama ikan tongkol atau kakap berkuah kuning segar berbumbu kunyit dan jeruk nipis.",
+    "mainIngredients": [
+      "Tepung sagu murni",
+      "Ikan tongkol atau kakap segar",
+      "Kunyit, kemangi, dan daun jeruk",
+      "Jeruk nipis dan cabai rawit",
+      "Sayur kangkung atau ganemo"
+    ],
+    "characteristics": ["Segar", "Kenyal", "Asam Gurih"],
+    "rating": 4.7,
+    "reviewCount": 860,
+    "isFeatured": false
+  },
+  {
+    "id": "lumpia_semarang",
+    "name": "Lumpia Semarang",
+    "image": "assets/images/lumpia_semarang.jpg",
+    "region": "Semarang",
+    "province": "Jawa Tengah",
+    "island": "Jawa",
+    "category": "Camilan",
+    "description": "Kulit lumpia tipis renyah berisi tumisan rebung muda, telur, udang, dan ayam dengan rasa manis-gurih, disajikan bersama saus kental manis, cabai rawit, dan daun bawang.",
+    "mainIngredients": [
+      "Kulit lumpia tipis",
+      "Rebung muda cincang",
+      "Udang dan telur orak-arik",
+      "Bawang putih dan kecap manis",
+      "Saus tauco manis dan cabai rawit"
+    ],
+    "characteristics": ["Renyah", "Gurih Manis", "Klasik"],
+    "rating": 4.8,
+    "reviewCount": 1340,
+    "isFeatured": false
+  },
+  {
+    "id": "kerak_telor",
+    "name": "Kerak Telor",
+    "image": "assets/images/kerak_telor.jpg",
+    "region": "Jakarta",
+    "province": "DKI Jakarta",
+    "island": "Jawa",
+    "category": "Camilan",
+    "description": "Jajanan ikonik Betawi dari beras ketan putih dan telur bebek yang dimasak di atas tungku arang, ditaburi serundeng kelapa sangrai, ebi halus, dan bawang goreng.",
+    "mainIngredients": [
+      "Beras ketan putih",
+      "Telur bebek",
+      "Serundeng kelapa sangrai",
+      "Ebi sangrai halus",
+      "Bawang merah goreng"
+    ],
+    "characteristics": ["Gurih", "Renyah", "Berasap"],
+    "rating": 4.6,
+    "reviewCount": 1120,
+    "isFeatured": false
+  },
+  {
+    "id": "otak_otak",
+    "name": "Otak-Otak Bangka",
+    "image": "assets/images/otak_otak.jpg",
+    "region": "Pangkalpinang",
+    "province": "Kepulauan Bangka Belitung",
+    "island": "Sumatera",
+    "category": "Camilan",
+    "description": "Adonan ikan tenggiri, santan, dan sagu yang dibungkus daun pisang lalu dipanggang di atas bara hingga harum, dinikmati dengan sambal tauco atau terasi khas Bangka.",
+    "mainIngredients": [
+      "Ikan tenggiri giling",
+      "Santan kental dan tepung sagu",
+      "Daun pisang pembungkus",
+      "Bawang merah dan daun bawang",
+      "Sambal tauco asam pedas"
+    ],
+    "characteristics": ["Gurih", "Aromatik", "Panggang"],
+    "rating": 4.7,
+    "reviewCount": 790,
+    "isFeatured": false
+  },
+  {
+    "id": "pisang_epe",
+    "name": "Pisang Epe",
+    "image": "assets/images/pisang_epe.jpg",
+    "region": "Makassar",
+    "province": "Sulawesi Selatan",
+    "island": "Sulawesi",
+    "category": "Camilan",
+    "description": "Pisang kepok setengah matang khas Pantai Losari yang dibakar, dipipihkan, lalu disiram saus gula merah kental wangi daun pandan.",
+    "mainIngredients": [
+      "Pisang kepok setengah matang",
+      "Gula merah aren",
+      "Daun pandan wangi",
+      "Santan atau mentega",
+      "Taburan keju atau kacang sangrai"
+    ],
+    "characteristics": ["Manis", "Berasap", "Hangat"],
+    "rating": 4.7,
+    "reviewCount": 910,
+    "isFeatured": false
+  },
+  {
+    "id": "es_cendol",
+    "name": "Es Cendol Dawet",
+    "image": "assets/images/es_cendol.jpg",
+    "region": "Bandung",
+    "province": "Jawa Barat",
+    "island": "Jawa",
+    "category": "Minuman",
+    "description": "Minuman dingin penyegar dahaga berisi butiran cendol hijau wangi pandan, disiram santan gurih, gula aren cair, dan es batu serut.",
+    "mainIngredients": [
+      "Tepung hunkwe dan tepung beras",
+      "Sari daun pandan dan suji",
+      "Santan kelapa segar",
+      "Gula merah cair",
+      "Es batu dan irisan nangka"
+    ],
+    "characteristics": ["Segar", "Manis", "Dingin"],
+    "rating": 4.8,
+    "reviewCount": 1590,
+    "isFeatured": false
+  },
+  {
+    "id": "wedang_uwuh",
+    "name": "Wedang Uwuh",
+    "image": "assets/images/wedang_uwuh.jpg",
+    "region": "Bantul",
+    "province": "DI Yogyakarta",
+    "island": "Jawa",
+    "category": "Minuman",
+    "description": "Minuman herbal hangat tradisional khas Imogiri berwarna merah alami dari kayu secang, diracik bersama jahe bakar, daun pala, cengkih, dan gula batu.",
+    "mainIngredients": [
+      "Serutan kayu secang",
+      "Jahe emprit bakar",
+      "Daun kayu manis dan daun pala",
+      "Cengkih kering",
+      "Gula batu kristal"
+    ],
+    "characteristics": ["Hangat", "Herbal", "Aromatik"],
+    "rating": 4.8,
+    "reviewCount": 1030,
+    "isFeatured": false
+  },
+  {
+    "id": "es_pisang_ijo",
+    "name": "Es Pisang Ijo",
+    "image": "assets/images/es_pisang_ijo.jpg",
+    "region": "Makassar",
+    "province": "Sulawesi Selatan",
+    "island": "Sulawesi",
+    "category": "Minuman",
+    "description": "Pisang raja kukus berbalut adonan tepung pandan hijau yang disajikan dengan bubur sumsum lembut, sirup coco pandan merah, santan, dan es serut.",
+    "mainIngredients": [
+      "Pisang raja matang",
+      "Adonan tepung beraroma pandan",
+      "Bubur sumsum santan",
+      "Sirup coco pandan merah",
+      "Es serut dan susu kental manis"
+    ],
+    "characteristics": ["Manis", "Segar", "Lembut"],
+    "rating": 4.9,
+    "reviewCount": 1460,
+    "isFeatured": false
+  },
+  {
+    "id": "bir_pletok",
+    "name": "Bir Pletok",
+    "image": "assets/images/bir_pletok.jpg",
+    "region": "Jakarta",
+    "province": "DKI Jakarta",
+    "island": "Jawa",
+    "category": "Minuman",
+    "description": "Minuman rempah non-alkohol khas masyarakat Betawi berwarna merah cerah dari kayu secang dengan sensasi hangat jahe, kapulaga, lada, dan serai.",
+    "mainIngredients": [
+      "Jahe merah dan serai",
+      "Kayu secang dan kayu manis",
+      "Kapulaga, cengkih, dan biji pala",
+      "Daun jeruk dan daun pandan",
+      "Gula pasir atau gula aren"
+    ],
+    "characteristics": ["Hangat", "Kaya Rempah", "Segar"],
+    "rating": 4.6,
+    "reviewCount": 720,
+    "isFeatured": false
+  },
+  {
+    "id": "bika_ambon",
+    "name": "Bika Ambon",
+    "image": "assets/images/bika_ambon.jpg",
+    "region": "Medan",
+    "province": "Sumatera Utara",
+    "island": "Sumatera",
+    "category": "Dessert",
+    "description": "Kue tradisional berwarna kuning keemasan khas Medan bertekstur kenyal bersarang, harum daun jeruk, serai, dan santan dengan rasa manis lembut.",
+    "mainIngredients": [
+      "Tepung tapioka dan telur kuning",
+      "Santan kelapa kental",
+      "Daun jeruk purut dan serai",
+      "Air nira atau ragi instan",
+      "Gula pasir dan kunyit halus"
+    ],
+    "characteristics": ["Manis", "Kenyal", "Harum Jeruk"],
+    "rating": 4.8,
+    "reviewCount": 1380,
+    "isFeatured": true
+  },
+  {
+    "id": "klepon",
+    "name": "Klepon",
+    "image": "assets/images/klepon.jpg",
+    "region": "Pasuruan",
+    "province": "Jawa Timur",
+    "island": "Jawa",
+    "category": "Dessert",
+    "description": "Bola-bola ketan hijau beraroma daun pandan dengan isian gula merah cair yang lumer di mulut saat digigit, dibalut taburan kelapa parut kukus sedikit asin.",
+    "mainIngredients": [
+      "Tepung beras ketan putih",
+      "Sari daun pandan dan daun suji",
+      "Gula merah sisir halus",
+      "Kelapa parut setengah tua",
+      "Sejumput garam"
+    ],
+    "characteristics": ["Manis", "Kenyal", "Tradisional"],
+    "rating": 4.8,
+    "reviewCount": 1245,
+    "isFeatured": false
+  },
+  {
+    "id": "kue_bingka",
+    "name": "Kue Bingka Pontianak",
+    "image": "assets/images/kue_bingka.jpg",
+    "region": "Pontianak",
+    "province": "Kalimantan Barat",
+    "island": "Kalimantan",
+    "category": "Dessert",
+    "description": "Kue panggang berbentuk kelopak bunga khas Pontianak dengan tekstur lembut legit, perpaduan aroma santan kental, telur bebek, dan pandan wangi.",
+    "mainIngredients": [
+      "Telur bebek atau telur ayam",
+      "Santan kelapa kental",
+      "Tepung terigu dan kentang kukus",
+      "Sari daun pandan wangi",
+      "Gula pasir dan sedikit garam"
+    ],
+    "characteristics": ["Manis", "Lembut", "Legit"],
+    "rating": 4.7,
+    "reviewCount": 680,
+    "isFeatured": false
+  }
+]
