@@ -7,6 +7,7 @@ import 'data/local_storage_service.dart';
 import 'providers/theme_provider.dart';
 import 'providers/auth_provider.dart';
 import 'screens/main_shell.dart';
+import 'screens/auth/sign_in_screen.dart';
 
 class KulineriaApp extends StatelessWidget {
   const KulineriaApp({super.key, this.storageService});
@@ -37,7 +38,7 @@ class KulineriaApp extends StatelessWidget {
             /* ... theme, darkTheme, themeMode tetap ... */
             home: !auth.isInitialized
                 ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-                : const MainShell(),
+                : (auth.isLoggedIn ? const MainShell() : const SignInScreen()),
           );
         },
       ),
