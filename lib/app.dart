@@ -5,6 +5,7 @@ import 'core/constants/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'data/local_storage_service.dart';
 import 'providers/theme_provider.dart';
+import 'screens/main_shell.dart';
 
 class KulineriaApp extends StatelessWidget {
   const KulineriaApp({super.key, this.storageService});
@@ -34,10 +35,7 @@ class KulineriaApp extends StatelessWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: theme.themeMode,
-                        home: FilledButton(
-              onPressed: context.read<ThemeProvider>().toggleTheme,
-              child: const Text('Ganti tema'),
-            ),
+            home: const MainShell(),
           );
         },
       ),
