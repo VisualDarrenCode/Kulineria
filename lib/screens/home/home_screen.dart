@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/constants/strings.dart';
 import '../../providers/culinary_provider.dart';
+import '../../core/utils/app_toast.dart';
+import '../../providers/favorites_provider.dart';
+import '../../widgets/culinary_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpenSearch});
@@ -10,39 +12,33 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onOpenSearch;
 
   @override
-  Widget build(BuildContext context) {
-    final provider = context.watch<CulinaryProvider>();
-    if (provider.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (provider.errorMessage != null && provider.allItems.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(provider.errorMessage!),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: provider.loadCatalog,
-              child: const Text(AppStrings.retry),
-            ),
-          ],
-        ),
-      );
-    }
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Text(
-            AppStrings.exploreTitle,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          Text(AppStrings.dishCount(provider.allItems.length)),
-          for (final dish in provider.allItems)
-            ListTile(title: Text(dish.name), subtitle: Text(dish.fullOrigin)),
-        ],
-      ),
-    );
+Widget build(BuildContext context) {
+  final provider = context.watch<CulinaryProvider>();
+  if (provider.isLoading) {
+    return const Center(child: CircularProgressIndicator());
   }
+  final items = provider.homeItems;
+  return SafeArea(
+    child: GridView.builder(
+      padding: const EdgeInsets.all(20),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 0.78,
+      ),
+      itemCount: items.length,
+      itemBuilder: (context, i) {
+        final dish = items[i];
+        return CulinaryCard(
+          key: ValueKey(dish.id),
+          culinary: dish,
+          onTap: () => showAppToast(context, dish.name),
+          onToggleFavorite: () =>
+              context.read<FavoritesProvider>().toggleFavorite(dish.id),
+        );
+      },
+    ),
+  );
+}
 }
