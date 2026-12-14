@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -53,55 +53,46 @@ class AppTheme {
       surfaceContainerHighest: p.soft,
     );
 
-    final TextStyle baseStyle = GoogleFonts.dmSans();
-    final TextStyle headingStyle = GoogleFonts.bricolageGrotesque();
+    final TextTheme baseBody = GoogleFonts.dmSansTextTheme(
+      ThemeData(brightness: brightness).textTheme,
+    );
+    final TextTheme headingFont = GoogleFonts.bricolageGrotesqueTextTheme(
+      baseBody,
+    );
 
-    final TextTheme textTheme = TextTheme(
-      displaySmall: headingStyle.copyWith(
+    final TextTheme textTheme = baseBody.copyWith(
+      displaySmall: headingFont.displaySmall?.copyWith(
         fontWeight: FontWeight.w800,
         color: p.text,
         letterSpacing: -0.5,
       ),
-      headlineMedium: headingStyle.copyWith(
+      headlineMedium: headingFont.headlineMedium?.copyWith(
         fontWeight: FontWeight.w800,
         color: p.text,
         letterSpacing: -0.3,
       ),
-      headlineSmall: headingStyle.copyWith(
+      headlineSmall: headingFont.headlineSmall?.copyWith(
         fontWeight: FontWeight.w700,
         color: p.text,
         letterSpacing: -0.2,
       ),
-      titleLarge: headingStyle.copyWith(
+      titleLarge: headingFont.titleLarge?.copyWith(
         fontWeight: FontWeight.w700,
         color: p.text,
       ),
-      titleMedium: headingStyle.copyWith(
+      titleMedium: headingFont.titleMedium?.copyWith(
         fontWeight: FontWeight.w700,
         color: p.text,
       ),
-      titleSmall: baseStyle.copyWith(
+      titleSmall: baseBody.titleSmall?.copyWith(
         fontWeight: FontWeight.w600,
         color: p.text,
       ),
-      bodyLarge: baseStyle.copyWith(
-        color: p.text,
-        height: 1.5,
-      ),
-      bodyMedium: baseStyle.copyWith(
-        color: p.text,
-        height: 1.5,
-      ),
-      bodySmall: baseStyle.copyWith(
-        color: p.muted,
-        height: 1.4,
-      ),
-      labelLarge: baseStyle.copyWith(
-        fontWeight: FontWeight.w600,
-      ),
-      labelMedium: baseStyle.copyWith(
-        fontWeight: FontWeight.w500,
-      ),
+      bodyLarge: baseBody.bodyLarge?.copyWith(color: p.text, height: 1.5),
+      bodyMedium: baseBody.bodyMedium?.copyWith(color: p.text, height: 1.5),
+      bodySmall: baseBody.bodySmall?.copyWith(color: p.muted, height: 1.4),
+      labelLarge: baseBody.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+      labelMedium: baseBody.labelMedium?.copyWith(fontWeight: FontWeight.w500),
     );
 
     return ThemeData(

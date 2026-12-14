@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kulneria UI Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Design tokens =====
+   Palette:       #000000 black · #DE602A flame · #724319 walnut · #FAF9F6 porcelain
+   Added (dark):  #1A120C char (surface) · #FFB38A apricot (secondary)
+   Added (light): #EFE3D3 sand (soft surface) · #2B1B10 espresso (text)
+*/
+:root{
+  --black:#000000; --flame:#DE602A; --walnut:#724319; --porcelain:#FAF9F6;
+  --char:#1A120C; --apricot:#FFB38A; --sand:#EFE3D3; --espresso:#2B1B10;
+
+  /* LIGHT (default): porcelain + walnut */
+  --bg:var(--porcelain); --surface:#FFFFFF; --soft:var(--sand);
+  --text:var(--espresso); --muted:#6B5444; --line:rgba(114,67,25,.24);
+  --hi:var(--walnut); --on-hi:var(--porcelain);      /* primary */
+  --alt:var(--flame); --on-alt:var(--black);         /* accent */
+  --ring:var(--walnut); --shadow:0 1px 2px rgba(43,27,16,.08),0 10px 26px -14px rgba(114,67,25,.45);
+  color-scheme:light;
+  --r-sm:8px; --r-md:12px; --r-pill:999px;
+  --font-h:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-b:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:var(--black); --surface:var(--char); --soft:rgba(222,96,42,.12);
+    --text:var(--porcelain); --muted:#BFA999; --line:rgba(250,249,246,.16);
+    --hi:var(--flame); --on-hi:var(--black); --alt:var(--apricot); --on-alt:var(--black);
+    --ring:var(--flame); --shadow:0 1px 2px rgba(0,0,0,.6),0 10px 26px -14px rgba(0,0,0,.9);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:var(--black); --surface:var(--char); --soft:rgba(222,96,42,.12);
+  --text:var(--porcelain); --muted:#BFA999; --line:rgba(250,249,246,.16);
+  --hi:var(--flame); --on-hi:var(--black); --alt:var(--apricot); --on-alt:var(--black);
+  --ring:var(--flame); --shadow:0 1px 2px rgba(0,0,0,.6),0 10px 26px -14px rgba(0,0,0,.9);
+  color-scheme:dark;
+}
+
+/* ===== Base ===== */
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--font-b);transition:background .25s,color .25s}
+h1,h2,h3{font-family:var(--font-h);line-height:1.1;margin:0;letter-spacing:-.01em}
+p{margin:0}
+svg.lucide{width:20px;height:20px;stroke-width:2;flex:none}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* ===== Top navbar ===== */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;gap:16px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:800 21px var(--font-h);color:var(--text);text-decoration:none}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--hi);color:var(--on-hi);display:grid;place-items:center}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--r-pill);color:var(--muted);text-decoration:none;font-weight:500;font-size:15px;transition:background .15s,color .15s}
+.nav a:hover{background:var(--soft);color:var(--text)}
+.nav a[aria-current="page"]{background:var(--hi);color:var(--on-hi)}
+@media(max-width:720px){.nav a span{display:none}.nav a{padding:10px}}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:var(--r-md);border:2px solid transparent;font:600 15px var(--font-b);cursor:pointer;text-decoration:none;transition:transform .12s,background .15s,border-color .15s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--hi);color:var(--on-hi)}
+.btn-primary:hover{filter:brightness(1.12)}
+.btn-accent{background:var(--alt);color:var(--on-alt)}
+.btn-accent:hover{filter:brightness(1.08)}
+.btn-outline{background:transparent;color:var(--text);border-color:var(--text)}
+.btn-outline:hover{background:var(--soft)}
+.btn-ghost{background:transparent;color:var(--text)}
+.btn-ghost:hover{background:var(--soft)}
+.btn-sm{height:36px;padding:0 14px;font-size:14px}
+.btn-lg{height:52px;padding:0 28px;font-size:16px}
+.btn-icon{width:44px;padding:0}
+.btn-sm.btn-icon{width:36px}
+.btn[disabled]{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:18px;z-index:15;box-shadow:var(--shadow)}
+.fab svg{width:26px;height:26px}
+
+/* ===== Action buttons (like, save, comment, share) ===== */
+.action{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--surface);color:var(--text);font:600 14px var(--font-b);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+.action:hover{border-color:var(--hi)}
+.action[aria-pressed="true"]{border-color:var(--hi);color:var(--hi);background:var(--soft)}
+.action[aria-pressed="true"] svg{fill:currentColor}
+.action.pop svg{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+.like-solid[aria-pressed="true"]{background:var(--hi);color:var(--on-hi)}
+
+/* ===== Inputs ===== */
+.field{display:grid;gap:6px;font-weight:500;font-size:14px}
+.input{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--muted);transition:border-color .15s,box-shadow .15s}
+.input:focus-within,.textarea:focus{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 25%,transparent)}
+.input input{all:unset;flex:1;min-width:0;color:var(--text);font:400 15px var(--font-b)}
+.input input::placeholder,.textarea::placeholder{color:var(--muted);opacity:.8}
+.search{border-radius:var(--r-pill)}
+.textarea{width:100%;min-height:92px;padding:12px 14px;border:1.5px solid var(--line);border-radius:var(--r-md);background:var(--surface);color:var(--text);font:400 15px var(--font-b);resize:vertical;outline:0}
+
+/* Checkbox + radio */
+.check{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:500}
+.check input{appearance:none;margin:0;width:22px;height:22px;border:2px solid var(--muted);border-radius:6px;display:grid;place-items:center;background:var(--surface);cursor:pointer;transition:background .15s,border-color .15s}
+.check input[type=radio]{border-radius:50%}
+.check input:checked{background:var(--hi);border-color:var(--hi)}
+.check input[type=checkbox]:checked::after{content:"";width:5px;height:10px;border:solid var(--on-hi);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check input[type=radio]:checked::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-hi)}
+
+/* Switch */
+.switch{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font-weight:500}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.track{width:48px;height:28px;border-radius:var(--r-pill);background:var(--line);position:relative;transition:background .2s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
+.switch input:checked+.track{background:var(--hi)}
+.switch input:checked+.track::after{transform:translateX(20px);background:var(--on-hi)}
+.switch input:focus-visible+.track{outline:3px solid var(--ring);outline-offset:2px}
+
+/* Tabs + chips */
+.tabs{display:inline-flex;padding:4px;border-radius:var(--r-pill);background:var(--soft);gap:2px}
+.tab{border:0;background:transparent;color:var(--muted);height:36px;padding:0 18px;border-radius:var(--r-pill);font:600 14px var(--font-b);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--line);background:transparent;color:var(--text);font:500 14px var(--font-b);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--hi);color:var(--on-hi);border-color:var(--hi)}
+.chip svg{width:16px;height:16px}
+
+/* ===== Badges, avatar ===== */
+.badge{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:var(--r-pill);font:600 13px var(--font-b)}
+.badge-hi{background:var(--hi);color:var(--on-hi)}
+.badge-alt{background:var(--alt);color:var(--on-alt)}
+.badge-soft{background:var(--soft);color:var(--text);border:1px solid var(--line)}
+.badge svg{width:14px;height:14px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--alt);color:var(--on-alt);display:grid;place-items:center;font:700 16px var(--font-h);position:relative}
+.avatar .dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--hi);border:2px solid var(--bg)}
+
+/* ===== Alert + progress ===== */
+.alert{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-md);background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--hi)}
+.alert svg{color:var(--hi);margin-top:2px}
+.alert b{display:block;font-family:var(--font-h);font-size:16px}
+.alert p{color:var(--muted);font-size:14px}
+.progress{height:10px;border-radius:var(--r-pill);background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.progress span{display:block;height:100%;background:var(--hi);border-radius:inherit;transition:width .3s}
+
+/* ===== Card ===== */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card-media{height:140px;background:var(--hi);color:var(--on-hi);display:grid;place-items:center;position:relative}
+.card-media svg{width:48px;height:48px;opacity:.9}
+.card-media .badge{position:absolute;top:12px;left:12px}
+.card-body{padding:16px;display:grid;gap:8px}
+.card-body h3{font-size:20px}
+.card-body p{color:var(--muted);font-size:15px}
+.meta{display:flex;gap:14px;color:var(--muted);font-size:13px;font-weight:500}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta svg{width:15px;height:15px}
+.card-foot{display:flex;gap:8px;align-items:center;padding:0 16px 16px}
+.card-foot .spacer{flex:1}
+
+/* ===== Bottom tab bar ===== */
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--shadow)}
+.tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;color:var(--muted);text-decoration:none;font:500 12px var(--font-b)}
+.tabbar a[aria-current="page"]{background:var(--hi);color:var(--on-hi)}
+
+/* ===== Toast ===== */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,24px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:var(--r-md);background:var(--text);color:var(--bg);font-weight:600;transition:opacity .2s,transform .2s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== Page layout ===== */
+.hero{padding:56px 0 24px;display:grid;gap:16px}
+.hero h1{font-size:clamp(38px,6.5vw,66px);max-width:13ch}
+.hero h1 em{font-style:normal;color:var(--hi)}
+.hero p{color:var(--muted);max-width:52ch;font-size:18px}
+section{padding:32px 0;border-top:1px solid var(--line)}
+section>h2{font-size:26px;margin-bottom:4px}
+section>.lead{color:var(--muted);margin-bottom:20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.stack{display:grid;gap:16px;align-content:start}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.sw{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--surface);font-size:13px}
+.sw i{display:block;height:64px;border-bottom:1px solid var(--line)}
+.sw b{display:block;padding:8px 10px 0;font-weight:600}
+.sw span{display:block;padding:0 10px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.sw em{display:block;padding:0 10px 8px;color:var(--muted);font-style:normal;font-size:12px}
+h3.sub{font-size:15px;margin:20px 0 10px;color:var(--muted);font-family:var(--font-b);font-weight:600}
+footer{padding:32px 0 96px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"><i data-lucide="flame"></i></span>Kulneria</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#top" aria-current="page"><i data-lucide="house"></i><span>Home</span></a>
+      <a href="#buttons"><i data-lucide="compass"></i><span>Explore</span></a>
+      <a href="#cards"><i data-lucide="bookmark"></i><span>Saved</span></a>
+      <a href="#forms"><i data-lucide="user"></i><span>Profile</span></a>
+    </nav>
+    <button class="btn btn-ghost btn-icon btn-sm" id="themeBtn" aria-label="Switch theme" type="button">
+      <i data-lucide="moon" class="i-moon"></i><i data-lucide="sun" class="i-sun"></i>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <h1>Components for <em>Kulneria</em></h1>
+    <p>Buttons, actions, navigation, inputs and cards from one palette, with Lucide icons. Dark mode runs on black and flame orange. Light mode runs on porcelain and walnut. Use the moon/sun button to switch.</p>
+    <div class="row">
+      <a class="btn btn-primary btn-lg" href="#buttons"><i data-lucide="arrow-right"></i>See components</a>
+      <a class="btn btn-outline btn-lg" href="#tokens"><i data-lucide="palette"></i>Color tokens</a>
+    </div>
+  </div>
+
+  <section id="buttons">
+    <h2>Buttons</h2>
+    <p class="lead">Primary is the main action on a screen. Use one per view.</p>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn btn-primary" data-toast="Recipe saved" type="button"><i data-lucide="check"></i>Save recipe</button>
+      <button class="btn btn-accent" type="button"><i data-lucide="plus"></i>New recipe</button>
+      <button class="btn btn-outline" type="button"><i data-lucide="download"></i>Download</button>
+      <button class="btn btn-ghost" type="button"><i data-lucide="settings"></i>Settings</button>
+      <button class="btn btn-primary" type="button" disabled>Disabled</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-sm" type="button">Small</button>
+      <button class="btn btn-primary" type="button">Medium</button>
+      <button class="btn btn-primary btn-lg" type="button">Large</button>
+      <button class="btn btn-primary btn-icon" aria-label="Add" type="button"><i data-lucide="plus"></i></button>
+      <button class="btn btn-accent btn-icon" aria-label="Notifications" type="button"><i data-lucide="bell"></i></button>
+      <button class="btn btn-outline btn-icon" aria-label="Share" type="button"><i data-lucide="share-2"></i></button>
+    </div>
+  </section>
+
+  <section id="actions">
+    <h2>Like, save and share</h2>
+    <p class="lead">Toggle buttons. They fill in when active and announce their state to screen readers.</p>
+    <div class="row">
+      <button class="action" data-toggle data-count="128" aria-pressed="false" type="button"><i data-lucide="heart"></i><b>128</b></button>
+      <button class="action like-solid" data-toggle data-count="42" aria-pressed="true" type="button"><i data-lucide="heart"></i><b>42</b></button>
+      <button class="action" data-toggle aria-pressed="false" type="button"><i data-lucide="bookmark"></i>Save</button>
+      <button class="action" type="button"><i data-lucide="message-circle"></i>Comment</button>
+      <button class="action" type="button"><i data-lucide="share-2"></i>Share</button>
+    </div>
+  </section>
+
+  <section id="nav">
+    <h2>Navigation</h2>
+    <p class="lead">The top bar above is for desktop and tablet. This tab bar is for phones. The round button at the bottom right is the floating action button.</p>
+    <nav class="tabbar" aria-label="Mobile">
+      <a href="#nav" aria-current="page"><i data-lucide="house"></i>Home</a>
+      <a href="#nav"><i data-lucide="search"></i>Search</a>
+      <a href="#nav"><i data-lucide="heart"></i>Liked</a>
+      <a href="#nav"><i data-lucide="user"></i>Profile</a>
+    </nav>
+  </section>
+
+  <section id="forms">
+    <h2>Inputs and controls</h2>
+    <p class="lead">Fields show a clear focus ring in both themes.</p>
+    <div class="grid">
+      <div class="stack">
+        <label class="field">Email
+          <span class="input"><i data-lucide="mail"></i><input type="email" placeholder="you@example.com"></span>
+        </label>
+        <label class="field">Search
+          <span class="input search"><i data-lucide="search"></i><input type="search" placeholder="Search recipes"></span>
+        </label>
+        <label class="field">Note
+          <textarea class="textarea" placeholder="Add a cooking note"></textarea>
+        </label>
+      </div>
+      <div class="stack" style="gap:20px">
+        <label class="switch"><input type="checkbox" checked><span class="track"></span>Email notifications</label>
+        <div class="row" style="gap:20px">
+          <label class="check"><input type="checkbox" checked>Vegetarian</label>
+          <label class="check"><input type="checkbox">Spicy</label>
+        </div>
+        <div class="row" style="gap:20px">
+          <label class="check"><input type="radio" name="s" checked>Easy</label>
+          <label class="check"><input type="radio" name="s">Medium</label>
+          <label class="check"><input type="radio" name="s">Hard</label>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" type="button">Popular</button>
+          <button class="tab" role="tab" aria-selected="false" type="button">Latest</button>
+          <button class="tab" role="tab" aria-selected="false" type="button">Following</button>
+        </div>
+        <div class="row" style="gap:8px">
+          <button class="chip" data-chip aria-pressed="true" type="button"><i data-lucide="flame"></i>Grilled</button>
+          <button class="chip" data-chip aria-pressed="false" type="button">Soup</button>
+          <button class="chip" data-chip aria-pressed="false" type="button">Dessert</button>
+        </div>
+        <div class="row">
+          <span class="badge badge-hi"><i data-lucide="star"></i>Featured</span>
+          <span class="badge badge-alt">New</span>
+          <span class="badge badge-soft">Draft</span>
+          <span class="avatar">KU<span class="dot"></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="feedback">
+    <h2>Feedback</h2>
+    <p class="lead">Alerts and progress use the primary color on a soft background.</p>
+    <div class="grid">
+      <div class="alert" role="status"><i data-lucide="info"></i><div><b>Oven is preheating</b><p>Your recipe starts in 5 minutes.</p></div></div>
+      <div class="stack">
+        <div class="row" style="justify-content:space-between"><b>Step 3 of 5</b><span style="color:var(--muted)">60%</span></div>
+        <div class="progress" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><span style="width:60%"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cards">
+    <h2>Cards</h2>
+    <p class="lead">A recipe card that combines the badge, like and primary button.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="card-media"><span class="badge badge-alt">New</span><i data-lucide="flame"></i></div>
+        <div class="card-body"><h3>Sambal grilled fish</h3><p>Smoky grilled fish with a fresh chili sambal.</p>
+          <div class="meta"><span><i data-lucide="clock"></i>35 min</span><span><i data-lucide="chef-hat"></i>Medium</span></div></div>
+        <div class="card-foot">
+          <button class="action" data-toggle data-count="24" aria-pressed="false" type="button"><i data-lucide="heart"></i><b>24</b></button>
+          <span class="spacer"></span>
+          <button class="btn btn-primary btn-sm" type="button">Cook</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-media" style="background:var(--walnut);color:var(--porcelain)"><span class="badge badge-soft" style="background:var(--surface)">Draft</span><i data-lucide="utensils"></i></div>
+        <div class="card-body"><h3>Pempek kuah cuko</h3><p>Fish cakes with a sweet, sour and spicy vinegar sauce.</p>
+          <div class="meta"><span><i data-lucide="clock"></i>50 min</span><span><i data-lucide="chef-hat"></i>Hard</span></div></div>
+        <div class="card-foot">
+          <button class="action" data-toggle data-count="9" aria-pressed="true" type="button"><i data-lucide="heart"></i><b>9</b></button>
+          <span class="spacer"></span>
+          <button class="btn btn-outline btn-sm" type="button">Cook</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="tokens">
+    <h2>Color tokens</h2>
+    <p class="lead">The four palette colors plus two added colors for each theme.</p>
+    <h3 class="sub">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:#000000"></i><b>Black</b><span>#000000</span><em>Dark background</em></div>
+      <div class="sw"><i style="background:#DE602A"></i><b>Flame</b><span>#DE602A</span><em>Dark primary</em></div>
+      <div class="sw"><i style="background:#724319"></i><b>Walnut</b><span>#724319</span><em>Light primary</em></div>
+      <div class="sw"><i style="background:#FAF9F6"></i><b>Porcelain</b><span>#FAF9F6</span><em>Light background</em></div>
+    </div>
+    <h3 class="sub">Added for dark mode</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:#1A120C"></i><b>Char</b><span>#1A120C</span><em>Cards and surfaces</em></div>
+      <div class="sw"><i style="background:#FFB38A"></i><b>Apricot</b><span>#FFB38A</span><em>Secondary accent</em></div>
+    </div>
+    <h3 class="sub">Added for light mode</h3>
+    <div class="swatches">
+      <div class="sw"><i style="background:#EFE3D3"></i><b>Sand</b><span>#EFE3D3</span><em>Soft backgrounds</em></div>
+      <div class="sw"><i style="background:#2B1B10"></i><b>Espresso</b><span>#2B1B10</span><em>Text</em></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">Light: porcelain background, espresso text, walnut primary, flame accent. Dark: black background, char surfaces, flame primary, apricot accent. Flame on light backgrounds is for fills only, not small text.</footer>
+
+<button class="btn btn-accent btn-icon fab" aria-label="New recipe" type="button"><i data-lucide="plus"></i></button>
+<div class="toast" id="toast" role="status"><i data-lucide="check"></i><span></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+  var root=document.documentElement;
+  var saved=null;
+  try{saved=localStorage.getItem("kulneria-theme")}catch(e){}
+  var dark=saved?saved==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;
+  function apply(d){
+    root.setAttribute("data-theme",d?"dark":"light");
+    document.querySelector(".i-moon").style.display=d?"none":"";
+    document.querySelector(".i-sun").style.display=d?"":"none";
+  }
+  if(window.lucide) lucide.createIcons();
+  apply(dark);
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    dark=!dark;apply(dark);
+    try{localStorage.setItem("kulneria-theme",dark?"dark":"light")}catch(e){}
+  });
+
+  document.querySelectorAll("[data-toggle]").forEach(function(b){
+    b.dataset.init=b.getAttribute("aria-pressed")==="true"?"1":"0";
+    b.addEventListener("click",function(){
+      var on=b.getAttribute("aria-pressed")!=="true";
+      b.setAttribute("aria-pressed",on);
+      var n=b.querySelector("b");
+      if(n&&b.dataset.count){
+        n.textContent=parseInt(b.dataset.count,10)+(on?1:0)-(b.dataset.init==="1"?1:0);
+      }
+      b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+    });
+  });
+
+  document.querySelectorAll("[data-chip]").forEach(function(c){
+    c.addEventListener("click",function(){c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true")});
+  });
+
+  document.querySelectorAll(".tabs").forEach(function(t){
+    t.addEventListener("click",function(e){
+      var tab=e.target.closest(".tab");if(!tab)return;
+      t.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x===tab)});
+    });
+  });
+
+  document.querySelectorAll(".nav,.tabbar").forEach(function(g){
+    g.addEventListener("click",function(e){
+      var a=e.target.closest("a");if(!a)return;
+      g.querySelectorAll("a").forEach(function(x){x.removeAttribute("aria-current")});
+      a.setAttribute("aria-current","page");
+    });
+  });
+
+  var toast=document.getElementById("toast"),timer;
+  document.querySelectorAll("[data-toast]").forEach(function(b){
+    b.addEventListener("click",function(){
+      toast.querySelector("span").textContent=b.dataset.toast;
+      toast.classList.add("show");clearTimeout(timer);
+      timer=setTimeout(function(){toast.classList.remove("show")},2000);
+    });
+  });
+})();
+</script>
+</body>
+</html>
