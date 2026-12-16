@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'screens/favorites/favorites_screen.dart';
-import 'providers/favorites_provider.dart';
+
 import 'core/constants/strings.dart';
 import 'core/theme/app_theme.dart';
 import 'data/culinary_repository.dart';
 import 'data/local_storage_service.dart';
-import 'providers/theme_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/culinary_provider.dart';
-import 'screens/main_shell.dart';
+import 'providers/favorites_provider.dart';
+import 'providers/notes_provider.dart';
+import 'providers/theme_provider.dart';
 import 'screens/auth/sign_in_screen.dart';
+import 'screens/main_shell.dart';
 
+/// Root widget wiring providers, theme mode, and local auth gate.
 class KulineriaApp extends StatelessWidget {
   const KulineriaApp({super.key, this.storageService, this.repository});
 
@@ -41,12 +43,19 @@ class KulineriaApp extends StatelessWidget {
           lazy: false,
           create: (_) => FavoritesProvider(storage)..init(),
         ),
-        // Orang 5 menambah NotesProvider di sini
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => NotesProvider(storage)..init(),
+        ),
       ],
       child: Consumer2<ThemeProvider, AuthProvider>(
         builder: (context, theme, auth, _) {
           return MaterialApp(
-            /* ... theme, darkTheme, themeMode tetap ... */
+            title: AppStrings.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            themeMode: theme.themeMode,
             home: !auth.isInitialized
                 ? const Scaffold(
                     body: Center(child: CircularProgressIndicator()),
