@@ -13,6 +13,7 @@ import 'providers/theme_provider.dart';
 import 'screens/auth/sign_in_screen.dart';
 import 'screens/main_shell.dart';
 
+/// Root widget wiring providers, theme mode, and local auth gate.
 class KulineriaApp extends StatelessWidget {
   const KulineriaApp({super.key, this.storageService, this.repository});
 

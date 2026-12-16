@@ -1,17 +1,18 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/strings.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_toast.dart';
+import '../../models/culinary.dart';
+import '../../models/note.dart';
 import '../../providers/culinary_provider.dart';
 import '../../providers/notes_provider.dart';
 import '../../widgets/empty_state.dart';
+import '../detail/detail_screen.dart';
 import 'widgets/note_card.dart';
 
-/// [NotesScreen] menampilkan layar daftar catatan pribadi pengguna yang tersimpan lokal,
-/// lengkap dengan form untuk menambahkan catatan baru berdasarkan pilihan kuliner.
+/// Notes screen ("Catatan") with full CRUD and dish linking.
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
 
@@ -20,166 +21,242 @@ class NotesScreen extends StatefulWidget {
 }
 
 class _NotesScreenState extends State<NotesScreen> {
-  final TextEditingController _textController = TextEditingController();
-  String? _selectedCulinaryId;
+  final _inputController = TextEditingController();
+  String? _selectedDishId;
 
   @override
   void dispose() {
-    _textController.dispose();
+    _inputController.dispose();
     super.dispose();
   }
 
-  /// Menambahkan catatan baru melalui NotesProvider.
-  void _addNote(BuildContext context) {
-    final text = _textController.text.trim();
-    if (text.isEmpty || _selectedCulinaryId == null) {
-      showAppToast(context, 'Pilih kuliner dan tulis catatan terlebih dahulu.');
-      return;
-    }
-    context.read<NotesProvider>().addNote(
-          culinaryId: _selectedCulinaryId!,
-          text: text,
-        );
-    _textController.clear();
+  Future<void> _addNote(List<Culinary> catalog) async {
+    final text = _inputController.text.trim();
+    if (text.isEmpty || catalog.isEmpty) return;
+
+    final dishId = _selectedDishId ?? catalog.first.id;
+    await context.read<NotesProvider>().addNote(culinaryId: dishId, text: text);
+    if (!mounted) return;
+    _inputController.clear();
     FocusScope.of(context).unfocus();
     showAppToast(context, AppStrings.noteAddedToast);
   }
 
+  Future<void> _editNoteDialog(Note note) async {
+    final editController = TextEditingController(text: note.text);
+    final updatedText = await showDialog<String>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Text(AppStrings.editNoteTitle),
+          content: TextField(
+            controller: editController,
+            maxLines: 4,
+            minLines: 2,
+            autofocus: true,
+            decoration: const InputDecoration(hintText: AppStrings.newNoteHint),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text(AppStrings.cancel),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(ctx).pop(editController.text.trim()),
+              child: const Text(AppStrings.save),
+            ),
+          ],
+        );
+      },
+    );
+    editController.dispose();
+    if (updatedText == null || updatedText.isEmpty || !mounted) return;
+
+    await context.read<NotesProvider>().updateNote(
+      id: note.id,
+      text: updatedText,
+    );
+    if (!mounted) return;
+    showAppToast(context, AppStrings.noteUpdatedToast);
+  }
+
+  Future<void> _deleteNoteDialog(Note note) async {
+    final palette = AppColors.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Text(AppStrings.deleteNoteTitle),
+          content: const Text(AppStrings.deleteNoteConfirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text(AppStrings.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: palette.danger,
+                foregroundColor: palette.onDanger,
+              ),
+              child: const Text(AppStrings.delete),
+            ),
+          ],
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
+
+    await context.read<NotesProvider>().deleteNote(note.id);
+    if (!mounted) return;
+    showAppToast(context, AppStrings.noteDeletedToast);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final notesProvider = context.watch<NotesProvider>();
-    final culinaryProvider = context.watch<CulinaryProvider>();
-    final culinaries = culinaryProvider.allItems;
-
-    // Set default selected culinary jika belum ada
-    if (_selectedCulinaryId == null && culinaries.isNotEmpty) {
-      _selectedCulinaryId = culinaries.first.id;
-    }
-
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final catalogProvider = context.watch<CulinaryProvider>();
+    final catalog = catalogProvider.allItems;
+    final notesProvider = context.watch<NotesProvider>();
+    final notes = notesProvider.notes;
+
+    final String? effectiveDishId = catalog.isEmpty
+        ? null
+        : (catalog.any((c) => c.id == _selectedDishId)
+              ? _selectedDishId
+              : catalog.first.id);
 
     return SafeArea(
+      bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(AppStrings.notesTitle, style: textTheme.headlineSmall),
+                const SizedBox(height: 2),
                 Text(
-                  AppStrings.notesTitle,
-                  style: textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  AppStrings.notesCount(notesProvider.count),
+                  AppStrings.notesCount(notes.length),
                   style: textTheme.bodySmall,
-                ),
-                const SizedBox(height: 16),
-                // Card Form Tambah Catatan Baru
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-                    border: Border.all(color: palette.line),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppStrings.selectDishLabel,
-                        style: textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      // Dropdown pilihan kuliner
-                      DropdownButtonFormField<String>(
-                        initialValue: _selectedCulinaryId,
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: palette.bg,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radiusSm),
-                            borderSide: BorderSide(color: palette.line),
-                          ),
-                        ),
-                        items: culinaries.map((culinary) {
-                          return DropdownMenuItem<String>(
-                            value: culinary.id,
-                            child: Text(
-                              culinary.name,
-                              overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodyMedium,
-                            ),
-                          );
-                        }).toList(),
-                        onChanged: (val) {
-                          setState(() {
-                            _selectedCulinaryId = val;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      // TextField isi catatan
-                      TextField(
-                        controller: _textController,
-                        maxLines: 2,
-                        decoration: InputDecoration(
-                          hintText: AppStrings.newNoteHint,
-                          filled: true,
-                          fillColor: palette.bg,
-                          border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radiusSm),
-                            borderSide: BorderSide(color: palette.line),
-                          ),
-                          contentPadding: const EdgeInsets.all(12),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      // Tombol Simpan
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: () => _addNote(context),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: palette.alt,
-                            foregroundColor: palette.onAlt,
-                          ),
-                          child: const Text('Simpan Catatan'),
-                        ),
-                      ),
-                    ],
-                  ),
                 ),
               ],
             ),
           ),
-          // Daftar ListView catatan atau EmptyState jika kosong
           Expanded(
-            child: notesProvider.notes.isEmpty
+            child: notes.isEmpty
                 ? const EmptyState(
-                    icon: Icons.note_alt_outlined,
+                    icon: Icons.edit_note_rounded,
                     title: AppStrings.notesEmptyTitle,
                     message: AppStrings.notesEmptyMessage,
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                    itemCount: notesProvider.notes.length,
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+                    itemCount: notes.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
-                      return NoteCard(note: notesProvider.notes[index]);
+                      final note = notes[index];
+                      final dish = catalogProvider.findById(note.culinaryId);
+                      return NoteCard(
+                        key: ValueKey(note.id),
+                        note: note,
+                        dish: dish,
+                        onOpenDish: dish == null
+                            ? null
+                            : () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) =>
+                                        DetailScreen(culinaryId: dish.id),
+                                  ),
+                                );
+                              },
+                        onEdit: () => _editNoteDialog(note),
+                        onDelete: () => _deleteNoteDialog(note),
+                      );
                     },
                   ),
           ),
+          if (catalog.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                border: Border(top: BorderSide(color: palette.line)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '${AppStrings.selectDishLabel}:',
+                        style: textTheme.labelMedium?.copyWith(
+                          color: palette.muted,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: effectiveDishId,
+                            isDense: true,
+                            isExpanded: true,
+                            dropdownColor: palette.surface,
+                            style: textTheme.labelLarge,
+                            items: catalog.map((dish) {
+                              return DropdownMenuItem<String>(
+                                value: dish.id,
+                                child: Text(
+                                  '${dish.name} (${dish.region})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              setState(() => _selectedDishId = value);
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _inputController,
+                          minLines: 1,
+                          maxLines: 3,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _addNote(catalog),
+                          decoration: const InputDecoration(
+                            hintText: AppStrings.newNoteHint,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      FilledButton(
+                        onPressed: () => _addNote(catalog),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                          padding: EdgeInsets.zero,
+                        ),
+                        child: const Icon(Icons.send_rounded),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );

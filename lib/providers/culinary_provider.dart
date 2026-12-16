@@ -11,6 +11,7 @@ class CulinaryProvider extends ChangeNotifier {
   CulinaryProvider(this._repository);
 
   final CulinaryRepository _repository;
+
   List<Culinary> _items = [];
   bool _isLoading = false;
   String? _errorMessage;

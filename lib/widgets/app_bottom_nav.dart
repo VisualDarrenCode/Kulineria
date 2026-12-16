@@ -4,7 +4,7 @@ import '../core/constants/strings.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
 
-/// 4-tab WhatsApp-style bottom navigation bar matching the new Kulineria UI Kit.
+/// 4-tab WhatsApp-style bottom navigation bar using Flutter's NavigationBar.
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({
     super.key,
@@ -18,7 +18,7 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
-    final baseLabel = Theme.of(context).textTheme.labelMedium;
+    final textTheme = Theme.of(context).textTheme;
 
     return SafeArea(
       top: false,
@@ -31,56 +31,58 @@ class AppBottomNav extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppTheme.radiusNav),
             boxShadow: palette.cardShadows,
           ),
-          child: NavigationBarTheme(
-            data: NavigationBarThemeData(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              height: 58,
-              indicatorColor: palette.pill,
-              indicatorShape: const StadiumBorder(),
-              labelPadding: const EdgeInsets.only(top: 4),
-              iconTheme: WidgetStateProperty.resolveWith((states) {
-                final selected = states.contains(WidgetState.selected);
-                return IconThemeData(
-                  size: 22,
-                  color: selected ? palette.onPill : palette.muted,
-                );
-              }),
-              labelTextStyle: WidgetStateProperty.resolveWith((states) {
-                final selected = states.contains(WidgetState.selected);
-                return baseLabel?.copyWith(
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? palette.text : palette.muted,
-                );
-              }),
-            ),
-            child: NavigationBar(
-              selectedIndex: currentIndex,
-              onDestinationSelected: onTap,
-              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home),
-                  label: AppStrings.navHome,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.search),
-                  selectedIcon: Icon(Icons.search),
-                  label: AppStrings.navSearch,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.favorite_border),
-                  selectedIcon: Icon(Icons.favorite),
-                  label: AppStrings.navFavorites,
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.sticky_note_2_outlined),
-                  selectedIcon: Icon(Icons.sticky_note_2),
-                  label: AppStrings.navNotes,
-                ),
-              ],
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTheme.radiusNav),
+            child: NavigationBarTheme(
+              data: NavigationBarThemeData(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                surfaceTintColor: Colors.transparent,
+                indicatorColor: palette.pill,
+                indicatorShape: const StadiumBorder(),
+                labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                  final selected = states.contains(WidgetState.selected);
+                  return textTheme.labelMedium?.copyWith(
+                    fontSize: 12,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    color: selected ? palette.text : palette.muted,
+                  );
+                }),
+                iconTheme: WidgetStateProperty.resolveWith((states) {
+                  final selected = states.contains(WidgetState.selected);
+                  return IconThemeData(
+                    size: 22,
+                    color: selected ? palette.onPill : palette.muted,
+                  );
+                }),
+              ),
+              child: NavigationBar(
+                height: 60,
+                selectedIndex: currentIndex,
+                onDestinationSelected: onTap,
+                destinations: const [
+                  NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home),
+                    label: AppStrings.navHome,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.search),
+                    selectedIcon: Icon(Icons.search),
+                    label: AppStrings.navSearch,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.favorite_border),
+                    selectedIcon: Icon(Icons.favorite),
+                    label: AppStrings.navFavorites,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(Icons.edit_note_outlined),
+                    selectedIcon: Icon(Icons.edit_note_rounded),
+                    label: AppStrings.navNotes,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

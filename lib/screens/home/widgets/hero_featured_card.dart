@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -63,7 +63,7 @@ class HeroFeaturedCard extends StatelessWidget {
                     Icon(Icons.star_rounded, size: 14, color: palette.onAlt),
                     const SizedBox(width: 4),
                     Text(
-                      'Pilihan Â· ${culinary.rating.toStringAsFixed(1)}',
+                      'Pilihan · ${culinary.rating.toStringAsFixed(1)}',
                       style: textTheme.labelMedium?.copyWith(
                         color: palette.onAlt,
                         fontWeight: FontWeight.w700,

@@ -336,7 +336,6 @@ Future<void> _getImage(ImageSource source) async {
                         onPressed: _confirmDeleteAccount,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: palette.danger,
-                          side: BorderSide(color: palette.danger, width: 1.5),
                         ),
                         child: const Text(AppStrings.deleteAccountButton),
                       ),

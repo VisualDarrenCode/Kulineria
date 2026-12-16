@@ -1,4 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -12,10 +13,10 @@ import '../../providers/culinary_provider.dart';
 import '../../providers/favorites_provider.dart';
 import '../../providers/notes_provider.dart';
 import '../../widgets/culinary_image.dart';
+import '../../widgets/empty_state.dart';
 import 'widgets/detail_info_card.dart';
 
-/// [DetailScreen] menampilkan informasi lengkap suatu hidangan kuliner,
-/// tombol aksi (Favorit, Bagikan, Buka Peta), deskripsi, bahan utama, serta catatan pribadi.
+/// Culinary detail screen showing description, ingredients, origin map link, and quick notes.
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key, required this.culinaryId});
 
@@ -26,7 +27,7 @@ class DetailScreen extends StatefulWidget {
 }
 
 class _DetailScreenState extends State<DetailScreen> {
-  final TextEditingController _noteController = TextEditingController();
+  final _noteController = TextEditingController();
 
   @override
   void dispose() {
@@ -34,36 +35,42 @@ class _DetailScreenState extends State<DetailScreen> {
     super.dispose();
   }
 
-  /// Membuka aplikasi peta eksternal (Google Maps) untuk mencari lokasi asal kuliner.
-  Future<void> _openMap(Culinary culinary) async {
+  Future<void> _openExternalMap(Culinary dish) async {
     final query = Uri.encodeComponent(
-        '${culinary.name} ${culinary.region}, ${culinary.province}');
-    final url =
-        Uri.parse('https://www.google.com/maps/search/?api=1&query=$query');
+      '${dish.region}, ${dish.province}, Indonesia',
+    );
+    final uri = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=$query',
+    );
     try {
-      final bool launched =
-          await launchUrl(url, mode: LaunchMode.externalApplication);
-      if (!mounted) return;
-      if (!launched) {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
         showAppToast(context, AppStrings.mapUnavailable);
       }
     } catch (_) {
-      if (!mounted) return;
-      showAppToast(context, AppStrings.mapUnavailable);
+      if (mounted) {
+        showAppToast(context, AppStrings.mapUnavailable);
+      }
     }
   }
 
-  /// Membagikan informasi kuliner ke aplikasi lain menggunakan share_plus.
-  void _shareCulinary(Culinary culinary) {
-    Share.share(AppStrings.shareMessage(
-        culinary.name, culinary.region, culinary.province));
+  Future<void> _shareDish(Culinary dish) async {
+    await Share.share(
+      AppStrings.shareMessage(dish.name, dish.region, dish.province),
+    );
   }
 
-  /// Menambahkan catatan cepat langsung dari halaman detail.
-  void _addQuickNote(String culinaryId) {
+  Future<void> _submitQuickNote(String culinaryId) async {
     final text = _noteController.text.trim();
     if (text.isEmpty) return;
-    context.read<NotesProvider>().addNote(culinaryId: culinaryId, text: text);
+    await context.read<NotesProvider>().addNote(
+      culinaryId: culinaryId,
+      text: text,
+    );
+    if (!mounted) return;
     _noteController.clear();
     FocusScope.of(context).unfocus();
     showAppToast(context, AppStrings.noteAddedToast);
@@ -71,316 +78,355 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final culinaryProvider = context.watch<CulinaryProvider>();
-    final culinary = culinaryProvider.allItems.firstWhere(
-      (item) => item.id == widget.culinaryId,
-      orElse: () => Culinary(
-        id: widget.culinaryId,
-        name: widget.culinaryId,
-        image: '',
-        region: '',
-        province: '',
-        island: '',
-        category: '',
-        description: '',
-        mainIngredients: [],
-        characteristics: [],
-        rating: 0.0,
-        reviewCount: 0,
-        isFeatured: false,
-      ),
+    final palette = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final dish = context.select<CulinaryProvider, Culinary?>(
+      (c) => c.findById(widget.culinaryId),
     );
 
-    if (culinary.name.isEmpty) {
+    if (dish == null) {
       return Scaffold(
         appBar: AppBar(),
-        body: const Center(child: Text(AppStrings.catalogLoadError)),
+        body: const EmptyState(
+          icon: Icons.restaurant_menu_rounded,
+          title: AppStrings.searchEmptyTitle,
+          message: AppStrings.catalogLoadError,
+        ),
       );
     }
 
-    final palette = AppColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
+    final dishNotes = context.select<NotesProvider, List<dynamic>>(
+      (n) => n.notesFor(dish.id),
+    );
+    final formattedReviews = NumberFormat.decimalPattern('id_ID')
+        .format(dish.reviewCount);
 
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          // SliverAppBar dengan gambar hero dan tombol aksi (Share & Favorite)
           SliverAppBar(
-            expandedHeight: 300,
+            expandedHeight: 280,
             pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CulinaryImage(imagePath: culinary.image, cacheWidth: 960),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.4),
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.6),
-                        ],
-                      ),
-                    ),
+            leading: Padding(
+              padding: const EdgeInsets.all(8),
+              child: IconButton(
+                style: IconButton.styleFrom(
+                  backgroundColor: Color.alphaBlend(
+                    palette.soft,
+                    palette.surface,
                   ),
-                ],
+                ),
+                icon: Icon(Icons.arrow_back_rounded, color: palette.text),
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ),
             actions: [
-              IconButton(
-                icon: const Icon(Icons.share_outlined),
-                color: Colors.white,
-                onPressed: () => _shareCulinary(culinary),
-              ),
-              Selector<FavoritesProvider, bool>(
-                selector: (_, fav) => fav.isFavorite(culinary.id),
-                builder: (context, isFavorite, _) {
-                  return IconButton(
-                    icon: Icon(
-                      isFavorite ? Icons.favorite : Icons.favorite_border,
-                      color: isFavorite ? palette.alt : Colors.white,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: IconButton(
+                  style: IconButton.styleFrom(
+                    backgroundColor: Color.alphaBlend(
+                      palette.soft,
+                      palette.surface,
                     ),
-                    onPressed: () async {
-                      final added = context
-                          .read<FavoritesProvider>()
-                          .toggleFavorite(culinary.id);
-                      final isAdded = await added;
-                      if (!context.mounted) return;
-                      showAppToast(
-                        context,
-                        isAdded
-                            ? AppStrings.favoriteAddedToast
-                            : AppStrings.favoriteRemovedToast,
-                      );
-                    },
-                  );
-                },
+                  ),
+                  icon: Icon(Icons.share_outlined, color: palette.text),
+                  onPressed: () => _shareDish(dish),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+                child: Selector<FavoritesProvider, bool>(
+                  selector: (_, fav) => fav.isFavorite(dish.id),
+                  builder: (context, isFav, _) {
+                    return IconButton(
+                      style: IconButton.styleFrom(
+                        backgroundColor: Color.alphaBlend(
+                          isFav ? palette.pill : palette.soft,
+                          palette.surface,
+                        ),
+                      ),
+                      icon: Icon(
+                        isFav
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        color: isFav ? palette.onPill : palette.muted,
+                      ),
+                      onPressed: () async {
+                        final added = await context
+                            .read<FavoritesProvider>()
+                            .toggleFavorite(dish.id);
+                        if (!context.mounted) return;
+                        showAppToast(
+                          context,
+                          added
+                              ? AppStrings.favoriteAddedToast
+                              : AppStrings.favoriteRemovedToast,
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ],
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Badge Kategori & Rating
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: palette.soft,
-                          borderRadius:
-                              BorderRadius.circular(AppTheme.radiusPill),
-                        ),
-                        child: Text(
-                          culinary.category,
-                          style: textTheme.labelMedium?.copyWith(
-                            color: palette.alt,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      const Icon(Icons.star,
-                          size: 18, color: AppColors.starGold),
-                      const SizedBox(width: 4),
-                      Text(
-                        culinary.rating.toStringAsFixed(1),
-                        style: textTheme.titleSmall,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '(${culinary.reviewCount})',
-                        style: textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    culinary.name,
-                    style: textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Icon(Icons.location_on_outlined,
-                          size: 16, color: palette.muted),
-                      const SizedBox(width: 4),
-                      Text(
-                        culinary.fullOrigin,
-                        style: textTheme.bodyMedium
-                            ?.copyWith(color: palette.muted),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  // Tombol Buka Peta Google Maps
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () => _openMap(culinary),
-                      icon: const Icon(Icons.map_outlined),
-                      label: const Text(AppStrings.openMap),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: palette.hi,
-                        foregroundColor: palette.onHi,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(AppTheme.radiusMd),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Bagian Deskripsi
-                  Text(
-                    AppStrings.descriptionTitle,
-                    style: textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    culinary.description,
-                    style: textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 24),
-                  // Bagian Bahan Utama
-                  Text(
-                    AppStrings.mainIngredientsTitle,
-                    style: textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  ...culinary.mainIngredients.map(
-                    (ingredient) => Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: palette.alt,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              ingredient,
-                              style: textTheme.bodyMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  // Kartu Info Tambahan
-                  DetailInfoCard(culinary: culinary),
-                  const SizedBox(height: 32),
-                  // Bagian Input Catatan Pribadi Cepat
-                  Text(
-                    AppStrings.quickNoteTitle,
-                    style: textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _noteController,
-                          decoration: InputDecoration(
-                            hintText: AppStrings.quickNoteHint,
-                            filled: true,
-                            fillColor: palette.surface,
-                            border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppTheme.radiusMd),
-                              borderSide: BorderSide(color: palette.line),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppTheme.radiusMd),
-                              borderSide: BorderSide(color: palette.line),
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      IconButton.filled(
-                        onPressed: () => _addQuickNote(culinary.id),
-                        icon: const Icon(Icons.send_rounded),
-                        style: IconButton.styleFrom(
-                          backgroundColor: palette.alt,
-                          foregroundColor: palette.onAlt,
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppTheme.radiusMd),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  // Daftar catatan yang terhubung dengan kuliner ini
-                  Consumer<NotesProvider>(
-                    builder: (context, notesProvider, _) {
-                      final notes = notesProvider.notesFor(culinary.id);
-                      if (notes.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: notes.map((note) {
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: palette.surface,
-                              borderRadius:
-                                  BorderRadius.circular(AppTheme.radiusSm),
-                              border: Border.all(color: palette.line),
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    note.text,
-                                    style: textTheme.bodyMedium,
-                                  ),
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline,
-                                      size: 18),
-                                  color: palette.muted,
-                                  onPressed: () {
-                                    notesProvider.deleteNote(note.id);
-                                    showAppToast(
-                                        context, AppStrings.noteDeletedToast);
-                                  },
-                                ),
-                              ],
-                            ),
-                          );
-                        }).toList(),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 40),
-                ],
+            flexibleSpace: FlexibleSpaceBar(
+              background: CulinaryImage(
+                imagePath: dish.image,
+                cacheWidth: 960,
+                fit: BoxFit.cover,
               ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.alt,
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusPill,
+                        ),
+                      ),
+                      child: Text(
+                        dish.category,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: palette.onAlt,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(Icons.star_rounded, size: 20, color: palette.star),
+                    const SizedBox(width: 4),
+                    Text(
+                      dish.rating.toStringAsFixed(1),
+                      style: textTheme.titleSmall,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '($formattedReviews ${AppStrings.reviewCountText(dish.reviewCount).split(' ').last})',
+                      style: textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(dish.name, style: textTheme.headlineMedium),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.location_on_outlined,
+                      size: 16,
+                      color: palette.muted,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        '${dish.region}, ${dish.province} · ${dish.island}',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: palette.muted,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: dish.characteristics.map((tag) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: palette.soft,
+                        borderRadius: BorderRadius.circular(
+                          AppTheme.radiusPill,
+                        ),
+                      ),
+                      child: Text(
+                        tag,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: palette.text,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 22),
+                Text(AppStrings.descriptionTitle, style: textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(dish.description, style: textTheme.bodyLarge),
+                const SizedBox(height: 22),
+                Text(
+                  AppStrings.mainIngredientsTitle,
+                  style: textTheme.titleLarge,
+                ),
+                const SizedBox(height: 10),
+                AppTheme.cardContainer(
+                  context: context,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      children: dish.mainIngredients.map((ingredient) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.check_circle_rounded,
+                                size: 18,
+                                color: palette.alt,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  ingredient,
+                                  style: textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 22),
+                Text(AppStrings.infoTitle, style: textTheme.titleLarge),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: DetailInfoCard(
+                        icon: Icons.category_outlined,
+                        label: AppStrings.categoryLabel,
+                        value: dish.category,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DetailInfoCard(
+                        icon: Icons.public_rounded,
+                        label: AppStrings.islandLabel,
+                        value: dish.island,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                AppTheme.cardContainer(
+                  context: context,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: palette.soft,
+                            borderRadius: BorderRadius.circular(
+                              AppTheme.radiusMd,
+                            ),
+                          ),
+                          child: Icon(Icons.map_outlined, color: palette.hi),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppStrings.originTitle,
+                                style: textTheme.bodySmall,
+                              ),
+                              Text(
+                                '${dish.region}, ${dish.province}',
+                                style: textTheme.titleSmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => _openExternalMap(dish),
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(0, 38),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          child: const Text(AppStrings.openMap),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Text(AppStrings.quickNoteTitle, style: textTheme.titleLarge),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _noteController,
+                        minLines: 1,
+                        maxLines: 3,
+                        textInputAction: TextInputAction.send,
+                        onSubmitted: (_) => _submitQuickNote(dish.id),
+                        decoration: const InputDecoration(
+                          hintText: AppStrings.quickNoteHint,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    FilledButton(
+                      onPressed: () => _submitQuickNote(dish.id),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                        padding: EdgeInsets.zero,
+                      ),
+                      child: const Icon(Icons.send_rounded),
+                    ),
+                  ],
+                ),
+                if (dishNotes.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  ...dishNotes.map((note) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: AppTheme.cardContainer(
+                        context: context,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(note.text, style: textTheme.bodyMedium),
+                              const SizedBox(height: 6),
+                              Text(
+                                DateFormat('d MMM yyyy, HH:mm')
+                                    .format(note.updatedAt),
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ]),
             ),
           ),
         ],
