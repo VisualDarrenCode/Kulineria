@@ -96,7 +96,7 @@ class _NotesScreenState extends State<NotesScreen> {
                       const SizedBox(height: 8),
                       // Dropdown pilihan kuliner
                       DropdownButtonFormField<String>(
-                        value: _selectedCulinaryId,
+                        initialValue: _selectedCulinaryId,
                         isExpanded: true,
                         decoration: InputDecoration(
                           filled: true,
@@ -174,7 +174,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                     itemCount: notesProvider.notes.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       return NoteCard(note: notesProvider.notes[index]);
                     },
