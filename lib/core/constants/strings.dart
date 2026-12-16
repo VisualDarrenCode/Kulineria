@@ -188,4 +188,11 @@ class AppStrings {
   static const String deleteAccountDialogTitle = 'Hapus Akun Permanen?';
   static const String deleteAccountDialogBody =
       'Semua data akun, daftar favorit, dan catatan pribadimu di perangkat ini akan dihapus dan tidak dapat dikembalikan.';
+static const String imageSourceTitle = 'Sumber Gambar';
+static const String galleryLabel = 'Galeri';
+static const String cameraLabel = 'Kamera';
+static const String profilePhotoUpdatedToast = 'Foto profil diperbarui';
+static const String imagePickFailed = 'Gagal mengambil gambar.';
+static const String imageWebUnsupported =
+    'Fitur foto profil hanya tersedia di Android dan iOS.';
 }

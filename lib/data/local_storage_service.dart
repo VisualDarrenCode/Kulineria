@@ -75,6 +75,18 @@ class LocalStorageService {
     await prefs.setString(_keyProfile, jsonEncode(profile.toJson()));
   }
 
+  static const String _keyProfileImagePath = 'profile_image_path';
+
+Future<String?> loadProfileImagePath() async {
+  final prefs = await _prefs;
+  return prefs.getString(_keyProfileImagePath);
+}
+
+Future<void> saveProfileImagePath(String path) async {
+  final prefs = await _prefs;
+  await prefs.setString(_keyProfileImagePath, path);
+}
+
   Future<String?> loadPassword() async {
     final prefs = await _prefs;
     return prefs.getString(_keyPassword);
@@ -113,6 +125,7 @@ class LocalStorageService {
     await prefs.remove(_keyRememberMe);
     await prefs.remove(_keyFavorites);
     await prefs.remove(_keyNotes);
+    await prefs.remove(_keyProfileImagePath);
   }
 
   // Theme

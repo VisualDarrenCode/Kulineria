@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/strings.dart';
@@ -14,12 +15,14 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoggedIn = false;
   bool _rememberMe = true;
   bool _isInitialized = false;
+  String? _profileImagePath;
   String? _errorMessage;
 
   UserProfile? get profile => _profile;
   bool get isLoggedIn => _isLoggedIn;
   bool get rememberMe => _rememberMe;
   bool get isInitialized => _isInitialized;
+  String? get profileImagePath => _profileImagePath;
   String? get errorMessage => _errorMessage;
   String? get rememberedEmail => _rememberMe ? _profile?.email : null;
 
@@ -27,6 +30,7 @@ class AuthProvider extends ChangeNotifier {
     _profile = await _storage.loadProfile();
     _isLoggedIn = await _storage.isLoggedIn();
     _rememberMe = await _storage.isRememberMe();
+    _profileImagePath = await _storage.loadProfileImagePath();
     _isInitialized = true;
     notifyListeners();
   }
@@ -107,6 +111,22 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateProfileImage(String newPath) async {
+  final oldPath = _profileImagePath;
+  _profileImagePath = newPath;
+  await _storage.saveProfileImagePath(newPath);
+  notifyListeners();
+  if (oldPath != null && oldPath != newPath) _deleteFileQuietly(oldPath);
+}
+
+void _deleteFileQuietly(String path) {
+  if (kIsWeb) return;
+  try {
+    final file = File(path);
+    if (file.existsSync()) file.deleteSync();
+  } catch (_) {}
+}
+
   Future<void> logout() async {
     _isLoggedIn = false;
     await _storage.setLoggedIn(false);
@@ -114,6 +134,9 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> deleteAccount() async {
+    final oldPath = _profileImagePath;
+    if (oldPath != null) _deleteFileQuietly(oldPath);
+    _profileImagePath = null;
     await _storage.clearAccountData();
     _profile = null;
     _isLoggedIn = false;
