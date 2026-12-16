@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Displays consistent floating snackbar feedback across screens.
 void showAppToast(BuildContext context, String message) {

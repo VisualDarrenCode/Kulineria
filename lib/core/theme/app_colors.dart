@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fixed brand palette and theme-resolved color tokens derived from the Kulineria UI Kit.
 class AppColors {

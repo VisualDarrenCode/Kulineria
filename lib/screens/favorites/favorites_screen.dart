@@ -1,7 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/strings.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/app_toast.dart';
+import '../../providers/culinary_provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_toast.dart';
@@ -11,7 +15,13 @@ import '../../widgets/category_chip.dart';
 import '../../widgets/culinary_list_tile.dart';
 import '../../widgets/empty_state.dart';
 import '../detail/detail_screen.dart';
+import '../../widgets/category_chip.dart';
+import '../../widgets/culinary_list_tile.dart';
+import '../../widgets/empty_state.dart';
+import '../detail/detail_screen.dart';
 
+/// Favorites screen ("Favorit") with category counts, sort toggle, and empty state.
+class FavoritesScreen extends StatefulWidget {
 /// Favorites screen ("Favorit") with category counts, sort toggle, and empty state.
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key, required this.onExploreTap});
@@ -27,7 +37,44 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   bool _newestFirst = true;
 
   @override
+  State<FavoritesScreen> createState() => _FavoritesScreenState();
+}
+
+class _FavoritesScreenState extends State<FavoritesScreen> {
+  String _selectedCategory = AppStrings.all;
+  bool _newestFirst = true;
+
+  @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final catalog = context.watch<CulinaryProvider>().allItems;
+    final favorites = context.watch<FavoritesProvider>();
+
+    final allFavDishes = favorites.resolveCulinaries(
+      catalog,
+      newestFirst: _newestFirst,
+    );
+
+    if (allFavDishes.isEmpty) {
+      return SafeArea(
+        bottom: false,
+        child: EmptyState(
+          icon: Icons.favorite_border_rounded,
+          title: AppStrings.favoritesEmptyTitle,
+          message: AppStrings.favoritesEmptyMessage,
+          actionLabel: AppStrings.exploreCulinaryButton,
+          onAction: widget.onExploreTap,
+        ),
+      );
+    }
+
+    final filtered = favorites.resolveCulinaries(
+      catalog,
+      category: _selectedCategory,
+      newestFirst: _newestFirst,
+    );
+
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final catalog = context.watch<CulinaryProvider>().allItems;
