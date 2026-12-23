@@ -1,4 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:material_ui/material_ui.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/strings.dart';
@@ -19,6 +24,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _picker = ImagePicker();
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
   late final TextEditingController _domicileController;
@@ -100,11 +106,89 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  ImageProvider? _avatarImage(String? path) {
+    if (kIsWeb || path == null || path.isEmpty) return null;
+    final file = File(path);
+    if (!file.existsSync()) return null;
+    return FileImage(file);
+  }
+
+  void _showPicker() {
+    final textTheme = Theme.of(context).textTheme;
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (ctx) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(
+                  AppStrings.imageSourceTitle,
+                  style: textTheme.titleLarge,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_rounded),
+                title: const Text(AppStrings.galleryLabel),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _getImage(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_rounded),
+                title: const Text(AppStrings.cameraLabel),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _getImage(ImageSource.camera);
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    if (kIsWeb) {
+      showAppToast(context, AppStrings.imageWebUnsupported);
+      return;
+    }
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: 1024,
+        imageQuality: 85,
+      );
+      if (picked == null) return;
+
+      final dir = await getApplicationDocumentsDirectory();
+      final ext = picked.path.contains('.')
+          ? picked.path.split('.').last
+          : 'jpg';
+      final savedPath =
+          '${dir.path}/profile_${DateTime.now().millisecondsSinceEpoch}.$ext';
+      await File(picked.path).copy(savedPath);
+
+      if (!mounted) return;
+      await context.read<AuthProvider>().updateProfileImage(savedPath);
+      if (!mounted) return;
+      showAppToast(context, AppStrings.profilePhotoUpdatedToast);
+    } catch (_) {
+      if (!mounted) return;
+      showAppToast(context, AppStrings.imagePickFailed);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final profile = context.watch<AuthProvider>().profile;
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.profile;
+    final avatarImage = _avatarImage(auth.profileImagePath);
 
     return Scaffold(
       appBar: AppBar(title: const Text(AppStrings.profileTitle)),
@@ -122,16 +206,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        CircleAvatar(
-                          radius: 28,
-                          backgroundColor: palette.alt,
-                          foregroundColor: palette.onAlt,
-                          child: Text(
-                            profile?.initials ?? 'KU',
-                            style: textTheme.titleLarge?.copyWith(
-                              color: palette.onAlt,
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            CircleAvatar(
+                              radius: 36,
+                              backgroundColor: palette.alt,
+                              foregroundColor: palette.onAlt,
+                              backgroundImage: avatarImage,
+                              child: avatarImage == null
+                                  ? Text(
+                                      profile?.initials ?? 'KU',
+                                      style: textTheme.titleLarge?.copyWith(
+                                        color: palette.onAlt,
+                                      ),
+                                    )
+                                  : null,
                             ),
-                          ),
+                            Positioned(
+                              right: -4,
+                              bottom: -4,
+                              child: SizedBox(
+                                width: 32,
+                                height: 32,
+                                child: IconButton.filled(
+                                  padding: EdgeInsets.zero,
+                                  iconSize: 16,
+                                  tooltip: AppStrings.imageSourceTitle,
+                                  onPressed: _showPicker,
+                                  icon: const Icon(Icons.photo_camera_rounded),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(width: 14),
                         Expanded(

@@ -71,6 +71,39 @@ class AppStrings {
   static const String hasAccountPrompt = 'Sudah punya akun? ';
   static const String signInHere = 'Masuk di sini';
 
+  // Auth: Forgot Password & OTP
+  static const String forgotPasswordTitle = 'Lupa kata sandi?';
+  static const String forgotPasswordSubtitle =
+      'Masukkan email akun lokalmu untuk menerima kode OTP verifikasi.';
+  static const String sendOtpButton = 'Kirim kode OTP';
+  static const String otpTitle = 'Verifikasi kode OTP';
+  static String otpSubtitle(String email) =>
+      'Masukkan 6 digit kode OTP yang dikirim ke $email.';
+  static String otpDemoHint(String code) => 'Kode OTP simulasi: $code';
+  static const String verifyOtpButton = 'Verifikasi kode';
+  static const String resendOtpPrompt = 'Belum menerima kode? ';
+  static const String resendOtpButton = 'Kirim ulang';
+  static String resendOtpCountdown(int seconds) => 'Kirim ulang (${seconds}d)';
+  static const String errorOtpIncomplete = 'Masukkan 6 digit kode OTP.';
+  static const String errorOtpInvalid = 'Kode OTP tidak sesuai.';
+  static const String otpResentToast = 'Kode OTP baru telah dikirim.';
+  static const String resetPasswordTitle = 'Buat kata sandi baru';
+  static const String resetPasswordSubtitle =
+      'Masukkan kata sandi baru untuk akunmu.';
+  static const String newPasswordLabel = 'Kata sandi baru';
+  static const String newPasswordHint = 'Minimal 8 karakter';
+  static const String confirmPasswordLabel = 'Konfirmasi kata sandi baru';
+  static const String confirmPasswordHint = 'Ulangi kata sandi baru';
+  static const String resetPasswordButton = 'Simpan kata sandi baru';
+  static const String passwordResetSuccessToast =
+      'Kata sandi berhasil diperbarui. Silakan masuk.';
+  static const String errorConfirmPasswordRequired =
+      'Konfirmasi kata sandi wajib diisi.';
+  static const String errorPasswordMismatch =
+      'Konfirmasi kata sandi tidak cocok.';
+  static const String errorEmailNotRegistered =
+      'Email tidak cocok dengan akun terdaftar di perangkat ini.';
+
   // Auth validations & errors
   static const String errorNameRequired = 'Nama lengkap wajib diisi.';
   static const String errorEmailRequired = 'Email wajib diisi.';
@@ -188,4 +221,11 @@ class AppStrings {
   static const String deleteAccountDialogTitle = 'Hapus Akun Permanen?';
   static const String deleteAccountDialogBody =
       'Semua data akun, daftar favorit, dan catatan pribadimu di perangkat ini akan dihapus dan tidak dapat dikembalikan.';
+  static const String imageSourceTitle = 'Sumber Gambar';
+  static const String galleryLabel = 'Galeri';
+  static const String cameraLabel = 'Kamera';
+  static const String profilePhotoUpdatedToast = 'Foto profil diperbarui';
+  static const String imagePickFailed = 'Gagal mengambil gambar.';
+  static const String imageWebUnsupported =
+      'Fitur foto profil hanya tersedia di Android dan iOS.';
 }

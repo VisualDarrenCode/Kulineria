@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -58,8 +58,10 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Future<void> _shareDish(Culinary dish) async {
-    await Share.share(
-      AppStrings.shareMessage(dish.name, dish.region, dish.province),
+    await SharePlus.instance.share(
+      ShareParams(
+        text: AppStrings.shareMessage(dish.name, dish.region, dish.province),
+      ),
     );
   }
 
