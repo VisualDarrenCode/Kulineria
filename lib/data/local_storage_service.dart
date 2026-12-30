@@ -15,6 +15,7 @@ class LocalStorageService {
   static const String _keyLoggedIn = 'kulineria_logged_in';
   static const String _keyRememberMe = 'kulineria_remember_me';
   static const String _keyDarkTheme = 'kulineria_dark_theme';
+  static const String _keyProfileImagePath = 'profile_image_path';
 
   Future<SharedPreferences> get _prefs => SharedPreferences.getInstance();
 
@@ -115,6 +116,16 @@ Future<void> saveProfileImagePath(String path) async {
   Future<void> setRememberMe(bool value) async {
     final prefs = await _prefs;
     await prefs.setBool(_keyRememberMe, value);
+  }
+
+  Future<String?> loadProfileImagePath() async {
+    final prefs = await _prefs;
+    return prefs.getString(_keyProfileImagePath);
+  }
+
+  Future<void> saveProfileImagePath(String path) async {
+    final prefs = await _prefs;
+    await prefs.setString(_keyProfileImagePath, path);
   }
 
   Future<void> clearAccountData() async {

@@ -17,6 +17,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isInitialized = false;
   String? _profileImagePath;
   String? _errorMessage;
+  String? _profileImagePath;
 
   UserProfile? get profile => _profile;
   bool get isLoggedIn => _isLoggedIn;
@@ -24,6 +25,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isInitialized => _isInitialized;
   String? get profileImagePath => _profileImagePath;
   String? get errorMessage => _errorMessage;
+  String? get profileImagePath => _profileImagePath;
   String? get rememberedEmail => _rememberMe ? _profile?.email : null;
 
   Future<void> init() async {
@@ -112,20 +114,67 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> updateProfileImage(String newPath) async {
-  final oldPath = _profileImagePath;
-  _profileImagePath = newPath;
-  await _storage.saveProfileImagePath(newPath);
-  notifyListeners();
-  if (oldPath != null && oldPath != newPath) _deleteFileQuietly(oldPath);
-}
+    final oldPath = _profileImagePath;
+    _profileImagePath = newPath;
+    await _storage.saveProfileImagePath(newPath);
+    notifyListeners();
+    if (oldPath != null && oldPath != newPath) _deleteFileQuietly(oldPath);
+  }
 
-void _deleteFileQuietly(String path) {
-  if (kIsWeb) return;
-  try {
-    final file = File(path);
-    if (file.existsSync()) file.deleteSync();
-  } catch (_) {}
-}
+  void _deleteFileQuietly(String path) {
+    if (kIsWeb) return;
+    try {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+    } catch (_) {}
+  }
+
+  Future<bool> verifyEmailRegistered(String email) async {
+    _errorMessage = null;
+    final savedProfile = await _storage.loadProfile();
+    final savedPassword = await _storage.loadPassword();
+
+    if (savedProfile == null || savedPassword == null) {
+      _errorMessage = AppStrings.errorAccountNotFound;
+      notifyListeners();
+      return false;
+    }
+
+    final normalizedEmail = email.trim().toLowerCase();
+    if (savedProfile.email.toLowerCase() != normalizedEmail) {
+      _errorMessage = AppStrings.errorEmailNotRegistered;
+      notifyListeners();
+      return false;
+    }
+
+    return true;
+  }
+
+  Future<bool> resetPassword({
+    required String email,
+    required String newPassword,
+  }) async {
+    _errorMessage = null;
+    final savedProfile = await _storage.loadProfile();
+    final savedPassword = await _storage.loadPassword();
+
+    if (savedProfile == null || savedPassword == null) {
+      _errorMessage = AppStrings.errorAccountNotFound;
+      notifyListeners();
+      return false;
+    }
+
+    final normalizedEmail = email.trim().toLowerCase();
+    if (savedProfile.email.toLowerCase() != normalizedEmail) {
+      _errorMessage = AppStrings.errorEmailNotRegistered;
+      notifyListeners();
+      return false;
+    }
+
+    await _storage.savePassword(newPassword);
+    notifyListeners();
+    return true;
+  }
 
   Future<void> logout() async {
     _isLoggedIn = false;

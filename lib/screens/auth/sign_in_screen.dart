@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/app_toast.dart';
 import '../../providers/auth_provider.dart';
+import 'forgot_password_screen.dart';
 import 'sign_up_screen.dart';
 
 /// Local-only Sign In screen matching the Kulineria mockup & UI Kit.
@@ -199,9 +200,10 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                         TextButton(
                           onPressed: () {
-                            showAppToast(
-                              context,
-                              AppStrings.forgotPasswordSoon,
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const ForgotPasswordScreen(),
+                              ),
                             );
                           },
                           child: const Text(AppStrings.forgotPassword),
