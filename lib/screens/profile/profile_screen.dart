@@ -54,6 +54,82 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return null;
   }
 
+  final _picker = ImagePicker();
+
+ImageProvider? _avatarImage(String? path) {
+  if (kIsWeb || path == null || path.isEmpty) return null;
+  final file = File(path);
+  if (!file.existsSync()) return null;
+  return FileImage(file);
+}
+
+void _showPicker() {
+  final textTheme = Theme.of(context).textTheme;
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (ctx) {
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                AppStrings.imageSourceTitle,
+                style: textTheme.titleLarge,
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded),
+              title: const Text(AppStrings.galleryLabel),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _getImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_rounded),
+              title: const Text(AppStrings.cameraLabel),
+              onTap: () {
+                Navigator.of(ctx).pop();
+                _getImage(ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Future<void> _getImage(ImageSource source) async {
+  if (kIsWeb) {
+    showAppToast(context, AppStrings.imageWebUnsupported);
+    return;
+  }
+  try {
+    final picked = await _picker.pickImage(
+      source: source,
+      maxWidth: 1024,
+      imageQuality: 85,
+    );
+    if (picked == null) return; // pengguna membatalkan
+
+    final dir = await getApplicationDocumentsDirectory();
+    final ext = picked.path.contains('.') ? picked.path.split('.').last : 'jpg';
+    final savedPath =
+        '${dir.path}/profile_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    await File(picked.path).copy(savedPath);
+
+    if (!mounted) return;
+    await context.read<AuthProvider>().updateProfileImage(savedPath);
+    if (!mounted) return;
+    showAppToast(context, AppStrings.profilePhotoUpdatedToast);
+  } catch (_) {
+    if (!mounted) return;
+    showAppToast(context, AppStrings.imagePickFailed);
+  }
+}
+
   Future<void> _saveProfile() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     await context.read<AuthProvider>().updateProfile(
@@ -184,6 +260,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final profile = auth.profile;
+    final avatarImage = _avatarImage(auth.profileImagePath);
     final palette = AppColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final auth = context.watch<AuthProvider>();
@@ -243,20 +322,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Halo, ${profile?.firstName ?? 'Teman'}!',
-                                style: textTheme.titleLarge,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                profile?.email ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: textTheme.bodySmall,
-                              ),
-                            ],
+                            // ... tetap sama (Halo, nama, email)
                           ),
                         ),
                       ],

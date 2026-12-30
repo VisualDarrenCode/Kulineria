@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 
 import '../core/constants/strings.dart';
@@ -16,6 +15,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoggedIn = false;
   bool _rememberMe = true;
   bool _isInitialized = false;
+  String? _profileImagePath;
   String? _errorMessage;
   String? _profileImagePath;
 
@@ -23,6 +23,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isLoggedIn => _isLoggedIn;
   bool get rememberMe => _rememberMe;
   bool get isInitialized => _isInitialized;
+  String? get profileImagePath => _profileImagePath;
   String? get errorMessage => _errorMessage;
   String? get profileImagePath => _profileImagePath;
   String? get rememberedEmail => _rememberMe ? _profile?.email : null;

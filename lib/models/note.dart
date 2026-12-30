@@ -1,4 +1,5 @@
-/// Local personal note attached to a specific culinary item.
+/// [Note] merepresentasikan model data catatan pribadi lokal
+/// yang terikat pada suatu item kuliner tertentu ([culinaryId]).
 class Note {
   const Note({
     required this.id,
@@ -8,12 +9,22 @@ class Note {
     required this.updatedAt,
   });
 
+  /// ID unik untuk catatan.
   final String id;
+
+  /// ID kuliner yang diasosiasikan dengan catatan ini.
   final String culinaryId;
+
+  /// Isi teks catatan pribadi.
   final String text;
+
+  /// Waktu saat catatan pertama kali dibuat.
   final DateTime createdAt;
+
+  /// Waktu saat catatan terakhir diperbarui.
   final DateTime updatedAt;
 
+  /// Membuat salinan objek [Note] dengan pembaruan pada properti opsional.
   Note copyWith({
     String? id,
     String? culinaryId,
@@ -30,6 +41,7 @@ class Note {
     );
   }
 
+  /// Membuat objek [Note] dari format JSON (untuk local storage).
   factory Note.fromJson(Map<String, dynamic> json) {
     final created =
         DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now();
@@ -43,6 +55,7 @@ class Note {
     );
   }
 
+  /// Mengubah objek [Note] ke format JSON untuk disimpan di penyimpanan lokal.
   Map<String, dynamic> toJson() {
     return {
       'id': id,
